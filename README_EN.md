@@ -6,6 +6,12 @@
 
 FilmRenamer organizes movie and TV libraries on Windows. It chooses titles based on the audio language, adds video and audio details to filenames, groups movies into collections and episodes into seasons, and prepares posters for Plex. It can also turn a TV recording or a copied Blu-ray folder structure into a single MKV file and add a Polish voice-over to a movie.
 
+## Project status
+
+FilmRenamer is undergoing final refinements. In **v12.83**, some settings may require manual edits to the code.
+
+The next release will automate setup. You’ll be able to configure your library folders and TMDB key directly in the terminal without editing any program files.
+
 ## What your library looks like after processing
 
 ```text
