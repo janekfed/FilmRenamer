@@ -37,6 +37,21 @@ FilmRenamer porządkuje bibliotekę filmów i seriali w Windowsie. Dobiera tytu�
 4. Uruchom `python film_renamer.py --all --preview`. Podgląd zapisuje raport i może zapisać metadane pomocnicze. Pliki multimedialne pozostają na miejscu.
 5. Po przejrzeniu raportu uruchom ponownie `FilmRenamer.bat` i wybierz **Enter**, aby wykonać pełny przebieg.
 
+## Gdzie ustawić klucz TMDB i foldery biblioteki
+
+| Ustawienie | Plik i miejsce | Co wpisać |
+|---|---|---|
+| Klucz TMDB | `ustawienia.json` → `tmdb_key` | Własny klucz TMDB. Możesz też uruchomić `python film_renamer.py --check-key` i wkleić klucz, gdy program o niego poprosi. |
+| Foldery biblioteki | `ustawienia.json` → `folders` | Listę ścieżek do katalogów z filmami lub serialami, które program ma przeskanować. |
+| Foldery objęte filtrem skanowania | `film_renamer.py` → `D_MEDIA_ROOTS`, okolice wiersza **1300** | Własne ścieżki w miejsce oznaczonych wartości, jeśli biblioteka znajduje się na dysku objętym filtrem. |
+| Domyślne foldery nowej konfiguracji | `film_renamer.py` → `DEFAULT_MEDIA_FOLDERS`, tuż pod `D_MEDIA_ROOTS` | Ścieżki używane przy tworzeniu nowego `ustawienia.json`. W istniejącej konfiguracji zmień listę `folders` bezpośrednio w `ustawienia.json`. |
+
+Numery wierszy dotyczą wersji **v12.83**. W kolejnych wersjach wyszukaj ustawienie po nazwie.
+
+**Po ręcznej zmianie `D_MEDIA_ROOTS`** uruchamiaj podgląd przez `python film_renamer.py --all --preview`, a pełny przebieg przez `python film_renamer.py --all`. Ponowne uruchomienie `FilmRenamer.bat` rozpakowuje moduły i nadpisuje lokalną edycję `film_renamer.py`.
+
+**Klucz przechowuj lokalnie.** Pole `DEFAULT_TMDB_KEY` w `film_renamer.py` (wiersz **32**) pozostaw puste w publicznej kopii. Nie publikuj `ustawienia.json` zawierającego Twój klucz.
+
 ## Formatowanie folderów, plików, struktury i nazewnictwa
 
 - **Filmy.** FilmRenamer porządkuje tytuł i odstępy, usuwa końcowe dopiski wydania oraz dodaje potwierdzony rok i odczytane parametry obrazu i dźwięku. Przy zmianie nazwy może odpowiednio nazwać powiązane napisy zewnętrzne i przenieść je razem z filmem.
