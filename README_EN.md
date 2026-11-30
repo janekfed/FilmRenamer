@@ -9,8 +9,10 @@ FilmRenamer organizes movie and TV libraries on Windows. It chooses titles based
 ## Project status
 
 FilmRenamer is undergoing final refinements. In **v12.83**, some settings may require manual edits to the code.
+
 In my configured setup, launching `FilmRenamer.bat` is enough to scan the entire library and organize the files that need updating.
-The next release here will automate setup. You’ll be able to configure your library folders and TMDB key directly in the terminal without editing any program files.
+
+On the first launch of the next release, FilmRenamer will ask for your library folders and TMDB key in the terminal. You only need to enter them once. FilmRenamer will save your settings and use them on future runs. When you run the script again, you’ll be able to reopen the setup menu in the terminal and change your saved settings without editing the code.
 
 ## What your library looks like after processing
 
