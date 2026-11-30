@@ -9,8 +9,8 @@ FilmRenamer porządkuje bibliotekę filmów i seriali w Windowsie. Dobiera tytu�
 ## Status projektu
 
 FilmRenamer jest na etapie ostatnich szlifów. W wersji **v12.83** część ustawień może wymagać ręcznej edycji kodu.
-
-W kolejnym wydaniu konfiguracja zostanie zautomatyzowana. Foldery biblioteki i klucz TMDB będzie można ustawić bezpośrednio w terminalu, bez edycji plików programu.
+W mojej skonfigurowanej instalacji wystarczy uruchomić `FilmRenamer.bat`, aby program przeskanował całą bibliotekę i uporządkował pliki wymagające zmian.
+W kolejnym wydaniu tutaj konfiguracja zostanie zautomatyzowana. Foldery biblioteki i klucz TMDB będzie można ustawić bezpośrednio w terminalu, bez edycji plików programu.
 
 ## Jak wygląda biblioteka po obróbce
 
