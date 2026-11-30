@@ -6,6 +6,12 @@
 
 FilmRenamer porządkuje bibliotekę filmów i seriali w Windowsie. Dobiera tytuły do języka dźwięku, opisuje jakość obrazu i audio w nazwach plików, układa kolekcje i sezony oraz przygotowuje plakaty dla Plexa. Potrafi też zamienić nagranie telewizyjne lub skopiowaną strukturę płyty Blu-ray w jeden plik MKV i przygotować film z polskim lektorem.
 
+## Status projektu
+
+FilmRenamer jest na etapie ostatnich szlifów. W wersji **v12.83** część ustawień może wymagać ręcznej edycji kodu.
+
+W kolejnym wydaniu konfiguracja zostanie zautomatyzowana. Foldery biblioteki i klucz TMDB będzie można ustawić bezpośrednio w terminalu, bez edycji plików programu.
+
 ## Jak wygląda biblioteka po obróbce
 
 ```text
