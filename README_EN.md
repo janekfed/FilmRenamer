@@ -1,6 +1,6 @@
 # FilmRenamer
 
-[🇵🇱 Polski](README_PL.md) · [🇬🇧 English](README_EN.md)
+[🇵🇱 Polski](README_PL.md) · [🇬🇧 English](README.md)
 
 **v12.83 · 1,283rd project version · 1,282 updates since the first version**
 
