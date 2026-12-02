@@ -85,3 +85,9 @@ unresolved title matches or failed conversions.
 When [opening an issue](https://github.com/janekfed/FilmRenamer/issues),
 include the FilmRenamer version, the mode you used, and the relevant
 message from the console or the report in `historia`.
+
+## ☕ Support
+
+If you find this tool useful, consider buying me a coffee!
+
+[![Send caffeine](https://img.buymeacoffee.com/button-api/?text=Send%20caffeine&slug=janfedorowicz&button_colour=46bfc8&font_colour=000000&font_family=Comic&outline_colour=000000&coffee_colour=FFDD00)](https://www.buymeacoffee.com/janfedorowicz)
