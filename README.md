@@ -4,7 +4,7 @@
 
 **Consistent movie and episode filenames for an organized Plex library.**
 
-FilmRenamer is a Windows application that reads video and audio properties, matches titles, and organizes movies, collections, and TV seasons. Separate modes prepare playback copies or add Polish voice-over.
+FilmRenamer started as a way to reclaim disk space. Its original goal was to optimize movie files by removing redundant audio tracks while preserving selected tracks and video quality. Over time, it grew into a tool for organizing movies and TV series in Plex. Polish voice-over came later, with support for eligible MKV files containing Czech, Italian, Japanese, or Korean audio.
 
 [Download FilmRenamer](https://github.com/janekfed/FilmRenamer/releases/latest)
 
@@ -27,11 +27,11 @@ The status line beneath the app name displays the countdown or current stage. Th
 | Button or key | Action |
 | --- | --- |
 | **Run all [Enter]** | Processes the configured library, including eligible Polish voice-over. |
-| **Polish voice-over [L]** | Finds eligible MKV movies and processes them in a queue. |
+| **Polish voice-over [L]** | Runs the Polish voice-over queue for eligible MKV files on its own. |
 | **TrueHD → DD+ [A]** | Searches by part of a movie title and creates a separate MKV playback copy. |
-| **Scan folders [D]** | Opens the Movies and TV series lists. Add, remove, or move entries between the lists. |
+| **Scan folders [D]** | Opens the Movies and TV series lists. Add or remove folders, or move them between the lists. |
 | **History** | Opens the directory with logs, reports, and change history. |
-| **Esc** or close window | Closes the app before processing. During processing it requests cancellation and lets cleanup handlers finish. |
+| **Esc or close the window** | Closes the app before processing. During processing, it requests cancellation and lets cleanup finish. |
 
 ### TMDB API Key
 
@@ -44,8 +44,8 @@ The app opens this dialog when no credential has been saved. **TMDB API settings
 ### Movies
 
 ```text
-Przykładowy film (2021) [4K HDR10 DD+ Atmos 5.1 PL].mkv
-Przykładowa seria (2019) 2 [1080p DD+ 5.1 PL].mkv
+Sample Movie (2021) [4K HDR10 DD+ Atmos 5.1 EN].mkv
+Sample Collection (2019) 2 [1080p DD+ 5.1 EN].mkv
 Example Movie (2020) [1080p AAC 2.0 EN].mp4
 ```
 
@@ -81,27 +81,33 @@ Resolution classes are evaluated from highest to lowest. Width or height thresho
 
 For newly named files with clear language metadata, **Polish audio takes precedence for naming**. The app looks for the Polish title and uses `PL`. If English audio is also available, the full workflow keeps its highest-ranked version. A movie can therefore have a Polish title and a `PL` label while offering both Polish and English audio in the player. When English audio is present and no Polish track is identified, an English title with `EN` is the usual result.
 
-An existing filename language tag and incomplete audio metadata can influence the title selection. If no tracks are labeled, the app may use clues from the source filename. The filename code reflects the naming rule that was applied. Use the player or a metadata probe for the exact track inventory.
+An existing filename language tag and incomplete audio metadata can influence the title selection. If no tracks are labeled, the app may use clues from the source filename. Use the player or a metadata probe for the exact track inventory.
 
 ## Run Modes
 
 ### Enter · Full Workflow
 
-1. Scans the selected folders, checks interrupted transactions, and reuses results from earlier runs. Identifies movies and series using catalogs and information in files and directories. For moves between drives it checks available space for the entire group. Conflicts, locked files, and ambiguous matches go into the report.
+1. Scans the selected folders, checks interrupted transactions, and reuses results from earlier runs. Identifies movies and series using catalogs and information in files and directories. Conflicts, locked files, and ambiguous matches go into the report.
 2. Before standard audio cleanup, runs Polish voice-over for eligible Czech, Italian, Japanese, and Korean MKV files. If the voice-over fails, it keeps that source intact for a retry and moves on to the rest of the library. Verified voice-over copies retain their original streams.
 3. Reads streams with **ffprobe** and **MediaInfo CLI**. Where applicable, it imports the main title from a supported Blu-ray directory, prepares MKV from a TS recording, and optimizes selected audio tracks. It can clear a redundant embedded MP4 title.
 4. Uses **TMDB**, **Filmweb**, and available catalog rules to match titles, years, and episodes. Organizes seasons and collections. Looks up movie posters, saves local artwork, and attempts to sync it when it can reach a supported Plex library.
 5. Verifies outputs before replacement. Depending on the operation, this includes packet checks, SHA-256, playback timestamps, stream properties, and HDR parameters. The report lists completed operations and files that need review.
 
-**Audio selection.** FilmRenamer ranks Polish and English tracks separately and selects one best track for each language. Main audio ranks ahead of commentary or audio description, followed by tracks with at least six channels and then other multichannel tracks. Further criteria are TrueHD with Atmos, other Atmos, lossless encoding, codec, other object-based audio information, channel count, bit depth, and bitrate. It uses the default flag and stream order to break ties. Atmos has high priority among comparable tracks within each language.
+**Audio selection.** FilmRenamer ranks Polish and English tracks separately and selects one best track for each language. Main audio ranks first, followed by tracks with at least six channels and then other multichannel tracks. Further criteria are TrueHD with Atmos, other Atmos, lossless encoding, codec, other object-based audio information, channel count, bit depth, and bitrate. It uses the default flag and stream order to break ties.
 
-**Reducing file size.** A verified optimization may drop redundant labeled tracks. The app takes care to keep unlabeled or unrecognized tracks and may keep one usable foreign-language track when neither Polish nor English is available. If the best track cannot be read reliably, it reports the issue and keeps the original. Compatible audio is copied. Eligible DTS and TrueHD without Atmos are encoded as standard DD+ at 48 kHz, up to 5.1, at 768 kbps for multichannel audio, 256 kbps for stereo, or 192 kbps for mono. A selected and verified **TrueHD Atmos** track is copied.
+**Audio optimization.** A verified optimization may drop redundant labeled tracks. The app takes care to keep unlabeled or unrecognized tracks and may keep one usable foreign-language track when neither Polish nor English is available. If the best track cannot be read reliably, it reports the issue and keeps the original. Compatible audio is copied. Eligible DTS and TrueHD without Atmos are encoded as standard DD+ at 48 kHz, up to 5.1, at 768 kbps for multichannel audio, 256 kbps for stereo, or 192 kbps for mono. A selected and verified **TrueHD Atmos** track is copied.
 
 **Dolby Vision and video.** With a verified HDR10 base layer, FilmRenamer can remove Dolby Vision data without re-encoding the video. It checks the video layer and verifies that the required HDR signals were retained. If the HDR10 comparison detects a change, the workflow can retry while keeping Dolby Vision. On the author’s setup, this allows viewing in HDR10 with the TV’s **Dynamic Tone Mapping (DTM)**. The TV applies DTM during playback.
 
+#### Disk Space, Cleanup, and Space Reclaimed
+
+- **Free-space checks.** Before audio optimization, FilmRenamer estimates the size of the new file and checks whether the working drive has enough room for the copy and a safety margin. Before moving a movie or a season to another drive, it checks that the destination has room for the entire group. If space is insufficient, it keeps the source in place and reports the reason.
+- **Cleanup after processing.** FilmRenamer removes its temporary working files once verification confirms they are safe to delete. It can also reclaim space from older working copies after verifying the published movie. Recognized junk files, such as torrent advertisements and redundant sidecar files, are archived before removal. Copies needed to recover an interrupted operation are kept.
+- **Space reclaimed.** After optimizing a movie, the log compares the sizes of the original and the verified result. It shows the space saved for that movie, the final file size, and the running net savings for the session. If the output is larger, the log reports the increase. Space recovered by removing old working copies is reported separately.
+
 ### L · Polish Voice-over
 
-The full workflow includes this step. Press **L** to run it on its own. The app finds eligible MKV files tagged as Czech (`CZ`/`CS`), Italian (`IT`), Japanese (`JA`/`JPN`), or Korean (`KO`/`KOR`). It skips files that already have a Polish audio track. If several source tracks match, it favors the default. For Japanese or Korean, the app checks the audio tags before choosing a source. If none match, it can use an unlabeled track and skips the file if all tracks are explicitly labeled as other languages.
+The full workflow includes this step. Press **L** to run it on its own. The app finds eligible MKV files tagged as Czech (`CZ`/`CS`), Italian (`IT`), Japanese (`JA`/`JPN`), or Korean (`KO`/`KOR`). It skips files that already have a Polish audio track. If several source tracks match, it favors the default. For Japanese or Korean, the app checks the audio tags before choosing a source. If none match, it can use an unlabeled track. If all tracks are explicitly labeled as other languages, it skips the file.
 
 The app looks for usable subtitles, synchronizes them, and translates them when needed. When suitable subtitles are unavailable, it uses speech recognition. It mixes a synthetic Polish narrator with the original sound and adds a **Polski – lektor** track in DD+ **2.0** or **5.1**. The mode copies the video and existing tracks. It can remove the source file after verifying the output. Saved lines make it possible to resume incomplete work. Voice synthesis through Edge TTS requires internet access.
 
@@ -109,14 +115,14 @@ The app looks for usable subtitles, synchronizes them, and translates them when 
 
 Enter part of the title and select the movie if several results match. This mode creates a **separate MKV copy** and keeps the original. It converts TrueHD tracks to standard DD+ at 48 kHz, up to 5.1, at 640 kbps for multichannel audio, 256 kbps for stereo, or 160 kbps for mono. Other tracks remain in the copy. This mode’s DD+ conversion does not recreate or transfer Atmos metadata.
 
-At a measured average video bitrate of **40 Mbps** or less, the app copies the video stream. Above that threshold, it re-encodes to HEVC with a 39 Mbps target and a 40 Mbps limit, then validates the output, including supported HDR metadata. This branch re-encodes the video.
+At a measured average video bitrate of **40 Mbps** or less, the app copies the video stream. Above that threshold, it re-encodes to HEVC with a 39 Mbps target and a 40 Mbps limit, then validates the output, including supported HDR metadata.
 
 **Why DD+?** In the author’s Plex playback chain, DTS is incompatible. The soundbar can play Atmos carried by DD+, while TrueHD Atmos playback does not work through that chain. A standard DD+ copy makes the audio in selected files playable. Keeping an existing compatible **DD+ Atmos** track preserves Atmos. Support in other Plex setups depends on the client, TV, connection, and audio device.
 
 ## Configuration, History, and Requirements
 
 - Both language editions keep settings and history in `%LOCALAPPDATA%\FilmRenamer`. **History** opens the `historia` directory with logs, reports, and change records. When upgrading from an earlier version, check which directories are assigned to Movies and TV series.
-- The app removes processing leftovers when it can safely verify the destination file. It retains copies required for media recovery. Technical logs have a 30-day and 128 MiB total retention limit, excluding reports, undo journals, and recovery copies.
+- Technical logs have a 30-day and 128 MiB total retention limit, excluding reports, undo journals, and recovery copies.
 - Requirements include Windows with Windows PowerShell, Python 3.10+ with tkinter, FFmpeg with ffprobe, and MediaInfo CLI. FilmRenamer attempts to install missing tools through `winget`. Internet access is needed for dependency downloads, catalog lookups, and voice synthesis.
 
 ## Roadmap
