@@ -4,40 +4,48 @@
 
 **Consistent movie and episode filenames for an organized Plex library.**
 
-FilmRenamer started as a way to reclaim disk space. Its original goal was to optimize movie files by removing redundant audio tracks while preserving selected tracks and video quality. Over time, it grew into a tool for organizing movies and TV series in Plex. Polish voice-over came later, with support for eligible MKV files containing Czech, Italian, Japanese, or Korean audio.
+FilmRenamer started as a way to reclaim disk space by removing redundant audio tracks while preserving video quality. It grew into a Windows tool for organizing movies and TV series for Plex. Version **13.35** adds saved audio selection rules, HLG signaling for eligible SDR files, and AI voice-over in eight languages.
 
 [Download FilmRenamer](https://github.com/janekfed/FilmRenamer/releases/latest)
 
 ## Quick Start
 
-1. Download `FilmRename_v13.05_EN.zip` from **Assets** and extract the entire archive to a writable folder.
-2. Run **Create shortcut with icon.cmd**. After creating the **FilmRenamer** shortcuts in the app folder and on the Desktop, the setup file removes itself. Open the app using the shortcut.
+1. Download `FilmRenamer_v13.35_EN.zip` from **Assets** and extract the entire archive to a writable folder.
+2. Run **Create shortcut with icon.cmd**. It creates **FilmRenamer** shortcuts in the app folder and on the Desktop, then removes the setup script. Open the app using **FilmRenamer**.
 3. In the **TMDB API key** dialog, paste an **API Key** or **API Read Access Token** and choose **Verify and save**. The field masks the credential. [TMDB API settings](https://www.themoviedb.org/settings/api) · [Official TMDB guide](https://developer.themoviedb.org/docs/getting-started)
 4. Select separate **Movies** and **TV series** folders. After selecting a folder, choose **No** to add another one in that category. Either list may be empty. Choose **Save**.
-5. The full workflow starts automatically after **10 seconds**. Press **Enter** to start immediately, select another mode, or press **Esc** to close the window.
+5. The full workflow starts automatically after **60 seconds**. Press **Enter** to start sooner, **Esc** to cancel the countdown, or open **Settings** to review your preferences.
 
-> The full workflow can rename, move, or replace files. Use copies of a few movies and episodes for your first run.
+> The full workflow can rename, move, or replace media. The HLG and AI Voice-over modes can also replace source files after verification. Use copies of a few files for your first run.
 
 ## Desktop Window
 
-![Dark FilmRenamer window with mode buttons, progress bar, and processing log](docs/screenshots/main-en.png)
+![FilmRenamer desktop window in the dark theme in v13.05](docs/screenshots/main-en.png)
 
-The status line beneath the app name displays the countdown or current stage. The bar shows progress for the **current operation** when it can be measured. The log shows the current file, processing decisions, warnings, and results. During longer operations, the progress row updates in place. Depending on the operation, it can show percentage, data processed, speed, elapsed time, and estimated time remaining. Wrapped lines keep their indentation.
+*The screenshot shows v13.05. The table below describes the controls in v13.35.*
+
+The status line beneath the app name shows the countdown or current stage. The blue bar tracks the overall run. The log shows the current file, processing decisions, warnings, and results. During longer operations, a progress row updates in place and can show data processed, throughput, speed, elapsed time, and ETA. Wrapped lines keep their indentation, and the beginning of a long log remains available in the window. HLG shows queue positions such as `FILE [3/12] | HLG`.
 
 | Button or key | Action |
 | --- | --- |
-| **Run all [Enter]** | Processes the configured library, including eligible Polish voice-over. |
-| **Polish voice-over [L]** | Runs the Polish voice-over queue for eligible MKV files on its own. |
-| **TrueHD → DD+ [A]** | Searches by part of a movie title and creates a separate MKV playback copy. |
-| **Scan folders [D]** | Opens the Movies and TV series lists. Add or remove folders, or move them between the lists. |
-| **History** | Opens the directory with logs, reports, and change history. |
-| **Esc or close the window** | Closes the app before processing. During processing, it requests cancellation and lets cleanup finish. |
+| **Settings** | Opens the Video, Audio, and AI Voice-over tabs. Edits are saved when you close the panel. |
+| **Scan folders** | Opens the Movies and TV series lists. Add or remove folders, or move them between the two categories. |
+| **History** | Opens the folder with console logs, reports, and change records. |
+| **Full run [Enter]** | Processes the configured library. AI Voice-over and HLG can be included through Settings. |
+| **SDR → HDR/HLG** | Select eligible SDR files for HLG signaling, or retry the previous selection. HLG is the available output format in this release. |
+| **AI Voice-over** | Runs the voice-over queue independently with the selected language and production-country settings. |
+| **Esc** | Cancels the countdown or requests a safe stop during processing. After the worker stops, the window stays open and the controls become available again. |
+| **Close window** | Closes the app, allowing an active worker to stop and handle recoverable files first. |
+
+The window summarizes the video preferences, audio formats, audio-track languages, and whether AI Voice-over is included in the full run. Settings and History are available during a standalone HLG or AI Voice-over run. Settings edits made during those runs are saved for later runs. The full run locks the processing controls while it is active.
+
+Standalone HLG and AI Voice-over leave the window open when they finish. A successful full run normally closes it after a short countdown. An interrupted or unsuccessful run remains available for review or retry.
 
 ### TMDB API Key
 
-![TMDB setup dialog with a masked credential field, help links, and Verify and save button](docs/screenshots/tmdb-en.png)
+![FilmRenamer TMDB setup dialog with a masked credential field and help links](docs/screenshots/tmdb-en.png)
 
-The app opens this dialog when no credential has been saved. **TMDB API settings** opens the account page, and **Official TMDB guide** opens the documentation. **Verify and save** stores the credential after a successful check. The screenshots show the app’s window contents and an example run.
+The app opens this dialog when a credential is needed. **Verify and save** checks the credential before storing it locally. FilmRenamer reuses an existing credential when you upgrade.
 
 ## Movie and TV Filenames
 
@@ -46,10 +54,12 @@ The app opens this dialog when no credential has been saved. **TMDB API settings
 ```text
 Sample Movie (2021) [4K HDR10 DD+ Atmos 5.1 EN].mkv
 Sample Collection (2019) 2 [1080p DD+ 5.1 EN].mkv
-Example Movie (2020) [1080p AAC 2.0 EN].mp4
+Example Movie (2020) [1080p HLG AAC 2.0 EN].mp4
 ```
 
-Before the square brackets, the filename contains the matched movie title, the release year in parentheses when available, and an optional part number. In recognized collections, the number after the year identifies the entry in the series. The extension indicates the file container.
+The name contains the matched title, the release year when available, and an optional part or collection number. The square brackets contain technical details and one filename language code. The extension indicates the container.
+
+FilmRenamer can place distinct versions of the same confirmed movie alongside the first or already established copy. Both versions are kept. The move depends on available space, a safe destination, and the absence of filename conflicts.
 
 ### TV Series
 
@@ -60,74 +70,91 @@ Example Show/
     └── S2E4E5 – Two Chapters (2021) [1080p DD+ 5.1 EN].mkv
 ```
 
-In an episode filename, `S2` means season 2 and `E3` means episode 3. `E4E5` identifies two episodes in one file. The episode title follows the `–` separator. A year appears in parentheses when the naming rules determine one. Season directories use two digits, such as `S02`. A show with only season `S01` may keep its episodes directly in the series directory.
+`S2E3` means season 2, episode 3. `S2E4E5` identifies two episodes in one file. The episode title follows the `–` separator, and the year is included when available. Season folders use two digits, such as `S02`. A show with only season `S01` may keep its episodes directly in the series folder.
 
 ### Reading the Square Brackets
 
 | Position | Examples | Meaning |
 | --- | --- | --- |
-| Resolution | `4320p`, `4K`, `2K`, `1080p`, `720p`, `576p` | `4K` and `2K` are FilmRenamer’s resolution classes, typically 2160p and 1440p. The app considers width **or** height, so cropped widescreen video can retain its class. |
-| HDR, when identified | `DV`, `HDR10+`, `HDR10`, `HLG`, `HDR PQ`, sometimes `HDR` | `DV` is Dolby Vision. HDR10 uses static metadata, HDR10+ adds dynamic metadata, HLG is Hybrid Log-Gamma, and `HDR PQ` identifies the PQ transfer function. An omitted label means the filename carries no confirmed HDR format. |
-| Audio format | `TrueHD`, `DD+`, `DD`, `DTS`, `DTS-HD`, `DTS-HD MA`, `DTS-HD HR`, `AAC`, `FLAC`, `PCM`, `Opus`, `MP3`, `MP2`, `MPEG Audio` | `DD+` is Dolby Digital Plus (E-AC-3), `DD` is Dolby Digital (AC-3), and TrueHD is Dolby’s lossless format. `MA` means Master Audio and `HR` means High Resolution Audio. The generic `Audio` label can appear when a more specific label is unavailable. |
-| Atmos | `TrueHD Atmos`, `DD+ Atmos`, `Atmos` | Atmos uses audio object information. TrueHD and DD+ can each carry it. When Atmos is identified, the filename usually highlights it and may omit other Dolby codec labels. |
-| Channel layout | `1.0`, `2.0`, `5.1`, `7.1`, for example `6ch` | `2.0` is stereo. `5.1` is five main channels and a low-frequency effects (LFE) channel, while `7.1` is seven main channels and LFE. `6ch` specifies the count when the layout is unknown. |
-| Filename language | `PL`, `EN`, sometimes `CZ`, `IT`, `JA`, `KO`, or another code | The last token is the single language selected for naming. Check the player for the full list of available tracks. |
+| Resolution | `4320p`, `4K`, `2K`, `1080p`, `720p`, `576p` | Resolution classes use width or height, so cropped widescreen video can retain its class. |
+| HDR, when identified | `DV`, `HDR10+`, `HDR10`, `HLG`, `HDR PQ`, `HDR` | `DV` means Dolby Vision. HDR10 uses static metadata, HDR10+ adds dynamic metadata, and HLG means Hybrid Log-Gamma. `HDR PQ` identifies the PQ transfer function. |
+| Audio format | `TrueHD`, `DD+`, `DD`, `DTS`, `DTS-HD MA`, `DTS-HD HR`, `AAC`, `FLAC`, `PCM`, `Opus`, `MP3` | `DD+` is Dolby Digital Plus (E-AC-3), `DD` is Dolby Digital (AC-3), and `MA` means Master Audio. The filename may use `Audio` if a specific format is unavailable. |
+| Atmos | `TrueHD Atmos`, `DD+ Atmos`, `Atmos` | TrueHD and DD+ can each carry Atmos. The filename can emphasize the identified Atmos track. |
+| Channel layout | `1.0`, `2.0`, `5.1`, `7.1`, `6ch` | The notation describes the layout or, when the layout is unknown, the channel count. |
+| Filename language | `PL`, `EN`, `CZ`, `IT`, `JA`, `KO`, or another code | The final code is the language selected for naming. The player shows the complete track list. |
+
+Resolution classes are evaluated from highest to lowest. The width or height thresholds are `7000 or 4000` for `4320p`, `3500 or 2000` for `4K`, `2500 or 1400` for `2K`, `1800 or 1000` for `1080p`, and `1200 or 700` for `720p`. Below those thresholds, the measured height is followed by `p`.
 
 [Dolby documentation on Atmos and TrueHD](https://professional.dolby.com/tv/dolby-truehd/)
 
-Resolution classes are evaluated from highest to lowest. Width or height thresholds are `7000 or 4000` for `4320p`, `3500 or 2000` for `4K`, `2500 or 1400` for `2K`, `1800 or 1000` for `1080p`, and `1200 or 700` for `720p`. Below those thresholds, the app uses the measured height followed by `p`.
-
 ### Title Language and Audio Tracks
 
-For newly named files with clear language metadata, **Polish audio takes precedence for naming**. The app looks for the Polish title and uses `PL`. If English audio is also available, the full workflow keeps its highest-ranked version. A movie can therefore have a Polish title and a `PL` label while offering both Polish and English audio in the player. When English audio is present and no Polish track is identified, an English title with `EN` is the usual result.
+Polish audio normally takes precedence when a newly named file has clear language metadata. A file can therefore have a Polish title and a `PL` label while offering Polish, English, or other tracks. English audio usually leads to an English title and `EN` when no Polish track is identified. Existing filename tags and incomplete metadata can affect title selection. A confirmed conflict can be reported for review.
 
-An existing filename language tag and incomplete audio metadata can influence the title selection. If no tracks are labeled, the app may use clues from the source filename. Use the player or a metadata probe for the exact track inventory.
+## Settings
+
+### Video
+
+The Video tab saves preferences for **HDR10**, **Dolby Vision**, and **HDR10+** and lets you include **HLG** in the full workflow. In v13.35 the HDR checkboxes are saved and displayed in the window, while the full workflow uses its existing verified rule for Dolby Vision removal. It can remove Dolby Vision from supported files when it verifies a compatible HDR10 base layer. If verification detects a change to protected HDR data, it can retry while retaining Dolby Vision.
+
+The **HDR10** output option in the SDR conversion interface is reserved for future implementation. Select **HLG** if you want to include SDR processing in the full run.
+
+### Audio
+
+| Selection mode | Behavior |
+| --- | --- |
+| **All tracks in the file** | Default mode. All source audio tracks are kept. The format, language, and channel filters are inactive. |
+| **All tracks selected below** | Keeps existing tracks that match the selected languages, formats, and maximum channel layout. |
+| **One best track per language** | Keeps the highest-ranked eligible track in each selected language. Ranking considers main audio, format, multichannel audio, Atmos, and the available quality and stream metadata. |
+| **TrueHD + DD+ Atmos** | For each selected language, keeps one eligible TrueHD track, preferring TrueHD Atmos, and one eligible DD+ Atmos track when available. If neither format qualifies, the best eligible alternative is kept. |
+
+Format choices include **DD**, **DD+**, **DD+ Atmos**, **TrueHD**, **TrueHD Atmos**, **DTS**, **DTS-HD MA**, and **DTS:X**. With **DD (minimum)** selected, FilmRenamer can keep one existing **AAC**, **Opus**, or **MP3** track as a fallback in a selected language when no configured Dolby or DTS track qualifies. If the format list is cleared, DD is selected as the minimum.
+
+The selected audio languages can be Polish, English, Spanish, Portuguese, German, French, or Italian. Set a maximum of **2.0**, **5.1**, or **7.1** channels, subject to the selected formats. With only DD and/or DTS selected, the highest available setting is **5.1**. The limit filters existing tracks. The track selector copies eligible audio in its existing codec and layout. If a file has audio but no track matches the profile, audio processing records **No changes**, and the workflow continues. Genuine read or verification failures are still reported.
+
+### AI Voice-over
+
+Voice-over output languages are **Polish, English, Spanish, Portuguese, German, French, Italian, and Russian**. The production-country filter offers Poland, the United Kingdom, the United States, Spain, Portugal, Brazil, Germany, France, Italy, and South Korea. A film qualifies if one of its confirmed production countries matches the selection. FilmRenamer checks TMDB or Filmweb when a country filter is active.
+
+With no country selected, the Polish preset retains the established queue for eligible Czech, Italian, Japanese, and Korean films. Other narrator languages can scan eligible MKV films more broadly. Films that already contain audio in the selected narrator language are skipped. To run narration automatically, enable **Include voice-over in the full run**.
 
 ## Run Modes
 
 ### Enter · Full Workflow
 
-1. Scans the selected folders, checks interrupted transactions, and reuses results from earlier runs. Identifies movies and series using catalogs and information in files and directories. Conflicts, locked files, and ambiguous matches go into the report.
-2. Before standard audio cleanup, runs Polish voice-over for eligible Czech, Italian, Japanese, and Korean MKV files. If the voice-over fails, it keeps that source intact for a retry and moves on to the rest of the library. Verified voice-over copies retain their original streams.
-3. Reads streams with **ffprobe** and **MediaInfo CLI**. Where applicable, it imports the main title from a supported Blu-ray directory, prepares MKV from a TS recording, and optimizes selected audio tracks. It can clear a redundant embedded MP4 title.
-4. Uses available clues such as a partial title, year, episode number, or folder name to look up the catalog title of a movie or TV series in TMDB and Filmweb, along with the episode title when available. It cleans up the filename by removing recognized release tags, redundant separators, website addresses, and torrent advertisements. If it cannot reliably confirm the title, it keeps the source name or flags the file for review. It organizes seasons and collections, looks up movie posters, and attempts to sync them with a supported Plex library.
-5. Verifies outputs before replacement. Depending on the operation, this includes packet checks, SHA-256, playback timestamps, stream properties, and HDR parameters. The report lists completed operations and files that need review.
+1. Scans the configured library, handles recovery from interrupted work, and identifies movies and TV series. Confident matches can be routed to the configured library category. When a series cannot fit in its destination, eligible episodes can still be processed in place. Supported Blu-ray folders can be imported.
+2. Runs optional AI Voice-over and HLG before the standard per-file workflow. The per-file workflow can handle audio selection, supported Dolby Vision cleanup, TS-to-MKV conversion, MP4 title metadata, filenames, and Plex artwork. Confirmed versions and collection moves are handled during processing. Shared placement that needs more information is resolved before the cleanup stage.
+3. Cleans up folders, orphaned artwork, and applicable application caches. The stage is labeled **Folders and Collections**. Recovery data needed to finish interrupted operations is retained.
+4. Shows the summary and writes reports to **History**. The log includes per-file results and running net space savings when available.
 
-**Audio selection.** FilmRenamer ranks Polish and English tracks separately and selects one best track for each language. Main audio ranks first, followed by tracks with at least six channels and then other multichannel tracks. Further criteria are TrueHD with Atmos, other Atmos, lossless encoding, codec, other object-based audio information, channel count, bit depth, and bitrate. It uses the default flag and stream order to break ties.
+The audio profile and specialized workflows have separate roles. The profile selects existing tracks. TS import and AI Voice-over can create audio as part of their own processing rules.
 
-**Audio optimization.** A verified optimization may drop redundant labeled tracks. The app takes care to keep unlabeled or unrecognized tracks and may keep one usable foreign-language track when neither Polish nor English is available. If the best track cannot be read reliably, it reports the issue and keeps the original. Compatible audio is copied. Eligible DTS and TrueHD without Atmos are encoded as standard DD+ at 48 kHz, up to 5.1, at 768 kbps for multichannel audio, 256 kbps for stereo, or 192 kbps for mono. A selected and verified **TrueHD Atmos** track is copied.
+### SDR → HDR/HLG · HLG
 
-**Dolby Vision and video.** With a verified HDR10 base layer, FilmRenamer can remove Dolby Vision data without re-encoding the video. It checks the video layer and verifies that the required HDR signals were retained. If the HDR10 comparison detects a change, the workflow can retry while keeping Dolby Vision. On the author’s setup, this allows viewing in HDR10 with the TV’s **Dynamic Tone Mapping (DTM)**. The TV applies DTM during playback.
+Choose **HLG**, select one or more eligible SDR **MKV** or **MP4** files containing **H.264** or **HEVC** video, and choose **Apply HLG**. The full workflow can also apply HLG to eligible SDR movies when enabled in Video settings.
 
-#### Disk Space, Cleanup, and Space Reclaimed
+FilmRenamer sets the HLG transfer signal without encoding the video again. The operation changes signaling. It does not create new highlight detail or perform HDR grading. Existing HDR files are skipped. Before replacement, FilmRenamer checks the expected video parameters, compressed packet hashes and timing, stream properties, chapters, and attachments. Embedded MKV covers are preserved as covers and checked by SHA-256. A successful conversion adds `HLG` to the filename and can rename associated artwork alongside it.
 
-- **Free-space checks.** Before audio optimization, FilmRenamer estimates the size of the new file and checks whether the working drive has enough room for the copy and a safety margin. Before moving a movie or a season to another drive, it checks that the destination has room for the entire group. If space is insufficient, it keeps the source in place and reports the reason.
-- **Cleanup after processing.** FilmRenamer removes its temporary working files once verification confirms they are safe to delete. It can also reclaim space from older working copies after verifying the published movie. Recognized junk files, such as torrent advertisements and redundant sidecar files, are archived before removal. Copies needed to recover an interrupted operation are kept.
-- **Space reclaimed.** After optimizing a movie, the log compares the sizes of the original and the verified result. It shows the space saved for that movie, the final file size, and the running net savings for the session. If the output is larger, the log reports the increase. Space recovered by removing old working copies is reported separately.
+Interrupted publication can resume from a saved copy. During recovery of older MKV copies, the app can restore embedded-cover handling or subtitle default flags before rechecking the file. The log distinguishes the size of an extracted cover from the size of a rewritten MKV.
 
-### L · Polish Voice-over
+### AI Voice-over
 
-The full workflow includes this step. Press **L** to run it on its own. The app finds eligible MKV files tagged as Czech (`CZ`/`CS`), Italian (`IT`), Japanese (`JA`/`JPN`), or Korean (`KO`/`KOR`). It skips files that already have a Polish audio track. If several source tracks match, it favors the default. For Japanese or Korean, the app checks the audio tags before choosing a source. If none match, it can use an unlabeled track. If all tracks are explicitly labeled as other languages, it skips the file.
+The mode finds usable subtitles, synchronizes and translates them when needed, or uses speech recognition when suitable subtitles are unavailable. It mixes a synthesized narrator with the original sound and adds a **DD+ 2.0** or **DD+ 5.1** voice-over track. It copies the video and existing tracks into a verified MKV output.
 
-The app looks for usable subtitles, synchronizes them, and translates them when needed. When suitable subtitles are unavailable, it uses speech recognition. It mixes a synthetic Polish narrator with the original sound and adds a **Polski – lektor** track in DD+ **2.0** or **5.1**. The mode copies the video and existing tracks. It can remove the source file after verifying the output. Saved lines make it possible to resume incomplete work. Voice synthesis through Edge TTS requires internet access.
-
-### A · TrueHD → DD+ Copy
-
-Enter part of the title and select the movie if several results match. This mode creates a **separate MKV copy** and keeps the original. It converts TrueHD tracks to standard DD+ at 48 kHz, up to 5.1, at 640 kbps for multichannel audio, 256 kbps for stereo, or 160 kbps for mono. Other tracks remain in the copy. This mode’s DD+ conversion does not recreate or transfer Atmos metadata.
-
-At a measured average video bitrate of **40 Mbps** or less, the app copies the video stream. Above that threshold, it re-encodes to HEVC with a 39 Mbps target and a 40 Mbps limit, then validates the output, including supported HDR metadata.
-
-**Why DD+?** In the author’s Plex playback chain, DTS is incompatible. The soundbar can play Atmos carried by DD+, while TrueHD Atmos playback does not work through that chain. A standard DD+ copy makes the audio in selected files playable. Keeping an existing compatible **DD+ Atmos** track preserves Atmos. Support in other Plex setups depends on the client, TV, connection, and audio device.
+The original may be removed after the output is verified. Saved work can be reused on retry, including generated lines where available. Edge TTS voice synthesis requires internet access. Registered voice-over outputs can also have their filenames checked against the verified narrator track.
 
 ## Configuration, History, and Requirements
 
-- Both language editions keep settings and history in `%LOCALAPPDATA%\FilmRenamer`. **History** opens the `historia` directory with logs, reports, and change records. When upgrading from an earlier version, check which directories are assigned to Movies and TV series.
-- Technical logs have a 30-day and 128 MiB total retention limit, excluding reports, undo journals, and recovery copies.
-- Requirements include Windows with Windows PowerShell, Python 3.10+ with tkinter, FFmpeg with ffprobe, and MediaInfo CLI. FilmRenamer attempts to install missing tools through `winget`. Internet access is needed for dependency downloads, catalog lookups, and voice synthesis.
+- Both editions use `%LOCALAPPDATA%\FilmRenamer` for settings and `historia` for console logs, reports, and change records. Check the Movies and TV series folder assignments after upgrading from an older single-list setup.
+- Processing scratch files use the per-user work area beside `historia`, named `work` in English and `robocze` in Polish. If the working drive runs short of space, supported operations can ask for another working drive for the current run. Destination space is checked separately.
+- For HLG, publication to another volume uses a temporary copy in `FilmRenamer\robocze` at the root of that volume, outside the usual movie folder. On the same volume, HLG uses the primary workspace for publication. Older registered HLG staging folders can be recovered or moved during a later run.
+- The full run can remove older audio working copies after matching them to a published movie and verifying SHA-256. Technical logs have a 30-day and 128 MiB retention limit. Reports, undo journals, and recovery copies are excluded from that limit. The TMDB and Filmweb response caches are capped at 32 MiB per service.
+- Requirements include **Windows**, **Windows PowerShell**, **Python 3.10+ with tkinter**, **FFmpeg with ffprobe**, and **MediaInfo CLI**. The launcher can attempt to install missing tools through `winget`. Internet access is needed for downloads, catalog lookups, and voice synthesis.
+- The selected edition controls the app interface and new user-facing logs and reports. Older logs and media filenames retain their original text.
 
 ## Roadmap
 
-A **first-run processing profile** is planned, with the option to edit it later. The profile will specify which languages, tracks, audio formats, and HDR formats to keep in output files. Later full runs will apply those same choices across the library.
+The Video settings include saved HDR format preferences. Applying that full format profile during processing and implementing SDR-to-HDR10 conversion are future work.
 
 ## Feedback
 
