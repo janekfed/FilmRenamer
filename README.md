@@ -50,9 +50,9 @@ FilmRenamer opens this dialog when a credential is needed. **Verify and save** c
 ### Movies
 
 ```text
-Inception (2010) [4K HDR10 DD+ Atmos 5.1 EN].mkv
-The Biscuit Eater (1972) [1080p HLG AAC 2.0 EN].mp4
-Boss w spódnicy (1964) [720p AAC 2.0 PL].mkv
+Abc (2010) [4K HDR10 DD+ Atmos 5.1 EN].mkv
+Abcd (1972) [1080p HLG AAC 2.0 EN].mp4
+Abcde (1964) [720p AAC 2.0 PL].mkv
 ```
 
 Movie filenames use the matched title and release year, with a part or collection number when applicable. Distinct editions of the same confirmed movie can be grouped together if there is enough space and the filenames do not collide. Confirmed moves are performed during file processing where possible. Any remaining shared-library organization is handled by the workflow.
@@ -62,8 +62,8 @@ Movie filenames use the matched title and release year, with a part or collectio
 ```text
 Example Show/
 └── Example Show S01/
-    ├── S1E1 – The Arrival (2025) [1080p DD+ 5.1 EN].mkv
-    └── S1E2 – The Crossing (2025) [1080p HLG DD+ 5.1 EN].mkv
+    ├── S1E1 – Abc (2025) [1080p DD+ 5.1 EN].mkv
+    └── S1E2 – Abcd (2025) [1080p HLG DD+ 5.1 EN].mkv
 ```
 
 `S1E1` means season 1, episode 1. Episode ranges can use `S1E1E2`. The title follows the episode marker and the year is in parentheses. A series with one season can keep its episodes directly in the series folder while retaining the `SxEy` markers.
