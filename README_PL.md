@@ -50,9 +50,9 @@ Aplikacja otwiera okno, gdy potrzebuje dostępu do TMDB. **Sprawdź i zapisz** w
 ### Filmy
 
 ```text
-Incepcja (2010) [4K HDR10 DD+ Atmos 5.1 PL].mkv
-The Biscuit Eater (1972) [1080p HLG AAC 2.0 EN].mp4
-Boss w spódnicy (1964) [720p AAC 2.0 PL].mkv
+Abc (2010) [4K HDR10 DD+ Atmos 5.1 PL].mkv
+Abcd (1972) [1080p HLG AAC 2.0 EN].mp4
+Abcde (1964) [720p AAC 2.0 PL].mkv
 ```
 
 Nazwa zawiera dopasowany tytuł i rok premiery oraz numer części lub kolekcji, jeśli ma zastosowanie. Różne wersje tego samego potwierdzonego filmu mogą trafić obok siebie, gdy jest wystarczająco dużo miejsca i nie ma kolizji nazw. Potwierdzone przeniesienia są wykonywane w trakcie obróbki plików, gdzie jest to możliwe. Pozostałe wspólne rozmieszczenie obsługuje przebieg biblioteki.
@@ -62,8 +62,8 @@ Nazwa zawiera dopasowany tytuł i rok premiery oraz numer części lub kolekcji,
 ```text
 Przykładowy serial/
 └── Przykładowy serial S01/
-    ├── S1E1 – Przybycie (2025) [1080p DD+ 5.1 PL].mkv
-    └── S1E2 – Przeprawa (2025) [1080p HLG DD+ 5.1 PL].mkv
+    ├── S1E1 – Abc (2025) [1080p DD+ 5.1 PL].mkv
+    └── S1E2 – Abcd (2025) [1080p HLG DD+ 5.1 PL].mkv
 ```
 
 `S1E1` oznacza sezon 1, odcinek 1. Zakres odcinków może mieć zapis `S1E1E2`. Tytuł występuje po oznaczeniu odcinka, a rok w nawiasie. Odcinki serialu z jednym sezonem mogą leżeć bezpośrednio w folderze serialu i zachowują oznaczenia `SxEy`.
