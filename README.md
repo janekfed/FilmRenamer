@@ -34,7 +34,7 @@ The main window provides access to:
 
 The window displays the selected processing profile, current status, overall progress and a live processing log. Pressing **Esc** during a run requests a safe stop; unfinished transactions are retained for recovery.
 
-![FilmRenamer desktop window](docs/screenshots/desktop-window.png)
+![FilmRenamer desktop window](docs/screenshots/main-en.png)
 
 ## TMDB API Key
 
@@ -50,7 +50,7 @@ Official documentation: [TMDB API – Getting Started](https://developer.themovi
 
 The credential is stored locally in the FilmRenamer settings under `%LOCALAPPDATA%\FilmRenamer`. Do not publish your personal API credential or commit it to the repository.
 
-![TMDB API credential dialog](docs/screenshots/tmdb-api-key.png)
+![TMDB API credential dialog](docs/screenshots/tmdb-en.png)
 
 ## ETL Architecture
 
