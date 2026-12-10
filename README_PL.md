@@ -1,151 +1,268 @@
 # FilmRenamer
 
-[English version](README.md) · [Wersja polska](README_PL.md)
+**Aplikacja desktopowa dla Windows do zaawansowanego przetwarzania multimediów i zarządzania biblioteką Plex.**
 
-**Spójne nazwy filmów i odcinków oraz biblioteka uporządkowana pod Plex.**
+FilmRenamer skanuje skonfigurowane biblioteki filmów i seriali, odczytuje parametry techniczne plików, dopasowuje tytuły z wykorzystaniem TMDB i Filmweb, stosuje konfigurowalne procesy audio i wideo, dodaje ścieżki AI Lektora do kwalifikujących się filmów MKV, weryfikuje rezultaty i porządkuje bibliotekę docelową.
 
-FilmRenamer powstał z potrzeby odzyskania miejsca na dysku przez usuwanie zbędnych ścieżek audio przy zachowaniu obrazu. Z czasem rozwinął się w aplikację dla Windows do porządkowania filmów i seriali dla Plex, zapisu oznaczenia HLG w obsługiwanych materiałach SDR oraz dodawania AI Lektora w ośmiu językach.
+Cały przepływ danych można opisać za pomocą koncepcji ETL:
 
-[Pobierz FilmRenamer v13.56](https://github.com/janekfed/FilmRenamer/releases/tag/v13.56)
+**Source → Extract → Staging → Transform → Load → Target**
 
-## Szybki start
+FilmRenamer wykorzystuje te koncepcje do przetwarzania plików multimedialnych. Nie jest platformą ETL przeznaczoną do relacyjnych baz danych.
 
-1. Pobierz `FilmRenamer_v13.56_PL.zip` z sekcji **Assets** i rozpakuj całe archiwum do folderu, w którym aplikacja może zapisywać pliki.
-2. Uruchom **Utwórz skrót z ikoną.cmd**. Otwórz skrót **FilmRenamer** utworzony w folderze programu lub na Pulpicie.
-3. W oknie **Klucz API TMDB** wklej **API Key** lub **API Read Access Token** i wybierz **Sprawdź i zapisz**. [Ustawienia API TMDB](https://www.themoviedb.org/settings/api) · [Oficjalna instrukcja TMDB](https://developer.themoviedb.org/docs/getting-started)
-4. Wskaż foldery **Filmy** i **Seriale**, a następnie kliknij **Zapisz**. Jedna z kategorii może pozostać pusta. Po aktualizacji sprawdź proponowane przypisanie folderów i ustawienia obróbki.
-5. Pełny przebieg ruszy po **60 sekundach**. **Enter** uruchamia go wcześniej, a **Esc** anuluje odliczanie i pozostawia otwarte okno.
+## Quick Start
 
-> Pełny przebieg może zmieniać nazwy, przenosić lub zastępować pliki. HLG i AI Lektor także mogą zastąpić plik źródłowy po weryfikacji. Pierwszą próbę wykonaj na kopiach kilku plików w folderze testowym.
+1. Pobierz polskie archiwum ZIP z sekcji [Releases](https://github.com/janekfed/FilmRenamer/releases) i rozpakuj **całe** archiwum do wybranego folderu.
+2. Uruchom `Create shortcut with icon.cmd` z folderu głównego. Program utworzy skrót `FilmRenamer.lnk` w folderze aplikacji i na Pulpicie, a następnie usunie pomocniczy plik konfiguracji skrótów.
+3. Uruchamiaj aplikację za pomocą `FilmRenamer.lnk`. Jeśli później przeniesiesz folder programu, ponownie uruchom polecenie konfiguracji skrótów z archiwum ZIP.
+4. Przy pierwszym uruchomieniu podaj i zweryfikuj klucz TMDB API lub API Read Access Token.
+5. Najpierw wskaż foldery filmów, a następnie foldery seriali. Możesz dodać kilka folderów do każdej kategorii albo pozostawić jedną z nich pustą. Po wybraniu folderu kliknij **No**, aby dodać kolejny folder do tej samej kategorii, a następnie kliknij **Save**.
+6. Pełny przebieg rozpoczyna się po 60 sekundach. **Enter** uruchamia go natychmiast, a **Esc** anuluje odliczanie.
 
 ## Okno aplikacji
 
-![Okno aplikacji FilmRenamer](docs/screenshots/main-pl.png)
+Główne okno zapewnia dostęp do:
 
-Zrzut przedstawia układ aplikacji. W wersji 13.56 log ma wyraźniejsze nagłówki odzyskiwania HLG, a w wydaniu angielskim uzupełniono tłumaczenia komunikatów.
+- **Settings** – ustawienia obrazu, dźwięku i AI Lektora.
+- **Scan folders** – osobne foldery źródłowe dla filmów i seriali.
+- **History** – logi diagnostyczne, raporty i historia zmian.
+- **Full run [Enter]** – pełny proces przetwarzania biblioteki.
+- **SDR → HDR/HLG** – osobny proces konwersji wybranych plików.
+- **AI Voice-over** – osobny proces dodawania lektora do kwalifikujących się filmów.
 
-Pod nazwą programu widać bieżącą operację albo odliczanie. Niebieski pasek pokazuje postęp całego przebiegu, a dziennik podaje aktualny plik, czas, prędkość i szacowany czas do końca, gdy są dostępne. Zielony znak oznacza sukces, żółty kolor ostrzeżenie, a czerwony błąd. Wcześniejsze wpisy pozostają w oknie podczas dalszej pracy.
+Okno pokazuje wybrany profil przetwarzania, aktualny status, ogólny postęp i bieżący dziennik operacji. Naciśnięcie **Esc** podczas pracy zleca bezpieczne zatrzymanie; niedokończone transakcje pozostają dostępne do odzyskania.
 
-| Przycisk lub klawisz | Działanie |
-| --- | --- |
-| **Ustawienia** | Otwiera zakładki Obraz, Dźwięk i AI Lektor. Zmiany zapisują się po zamknięciu panelu. |
-| **Foldery biblioteki** | Otwiera listy Filmy i Seriale. Pozwala dodawać i usuwać foldery lub przenosić je między kategoriami. |
-| **Historia** | Otwiera folder z dziennikami konsoli, raportami i rejestrem zmian. |
-| **Pełen przebieg [Enter]** | Przetwarza skonfigurowaną bibliotekę. W ustawieniach można dołączyć HLG i AI Lektora. |
-| **SDR → HDR/HLG** | Otwiera wybór plików do samodzielnego zapisu HLG. |
-| **AI Lektor** | Uruchamia lektora z zapisanym językiem wyjściowym i filtrem krajów produkcji. |
-| **Esc** | Anuluje odliczanie albo zgłasza bezpieczne zatrzymanie. Okno pozostaje otwarte, a przyciski wracają po zatrzymaniu procesu. |
-| **Zamknięcie okna** | Zamyka aplikację. W trakcie pracy najpierw zgłasza bezpieczne zatrzymanie. |
+![Okno aplikacji FilmRenamer](docs/images/desktop-window.png)
 
-W trakcie samodzielnego HLG lub AI Lektora można otworzyć **Ustawienia** i **Historię**. Zmiany preferencji dotyczą kolejnych uruchomień. Po zakończeniu tych trybów okno zostaje otwarte, a HLG może ponownie użyć poprzedniego wyboru plików. Gdy pełny przebieg wyświetli panel przeglądu problemów, wpisz w nim numery z dziennika albo `*`, aby zaakceptować całą listę.
+## Klucz TMDB API
 
-### Klucz API TMDB
+FilmRenamer korzysta z TMDB do identyfikacji tytułów i pobierania metadanych. Filmweb jest również wykorzystywany jako niezależne źródło i mechanizm awaryjny dla obsługiwanych informacji o filmach, serialach i odcinkach.
 
-![Okno klucza API TMDB w FilmRenamerze](docs/screenshots/tmdb-pl.png)
+1. Załóż konto lub zaloguj się w serwisie [themoviedb.org](https://www.themoviedb.org/login).
+2. Otwórz [Settings → API](https://www.themoviedb.org/settings/api).
+3. Jeśli konto nie ma jeszcze dostępu API, złóż wniosek o jego przyznanie.
+4. Skopiuj **API Key** albo **API Read Access Token**.
+5. Wklej dane do FilmRenamera i zweryfikuj je.
 
-Aplikacja otwiera okno, gdy potrzebuje dostępu do TMDB. **Sprawdź i zapisz** weryfikuje klucz lub token, a następnie zapisuje go lokalnie. Prawidłowe dane dostępowe są wykorzystywane także po aktualizacji.
+Oficjalna dokumentacja: [TMDB API – Getting Started](https://developer.themoviedb.org/docs/getting-started).
 
-## Nazwy filmów i seriali
+Dane dostępowe są przechowywane lokalnie w ustawieniach FilmRenamera w `%LOCALAPPDATA%\FilmRenamer`. Nie publikuj swojego klucza API ani nie dodawaj go do repozytorium.
+
+![Okno podawania klucza TMDB API](docs/images/tmdb-api-key.png)
+
+## Architektura ETL
+
+Schemat przedstawia mapowanie przepływu plików w aplikacji na główne koncepcje ETL. Staging Layer jest pojęciowym zbiorem przygotowanej inwentaryzacji, cache metadanych, stanu przetwarzania, plików roboczych, kolejek i danych transakcyjnych wykorzystywanych pomiędzy analizą źródła a transformacją – nie jest relacyjną bazą stagingową ani jednym fizycznym folderem. Reguły transformacji są konfigurowane oddzielnie i sterują etapem Transform.
+
+![Architektura ETL FilmRenamera](docs/images/etl-architecture.svg)
+
+## Process Architecture – architektura procesu
+
+Drugi schemat pokazuje szczegółowy przebieg działania aplikacji. Rozdziela standardowy pełny przebieg od opcjonalnych procesów AI Voice-over i SDR → HDR/HLG oraz wskazuje miejsca walidacji, bezpiecznej publikacji wyników, logowania i odzyskiwania operacji.
+
+![Architektura procesu FilmRenamera](docs/images/process-architecture.svg)
+
+## Skanowanie i klasyfikacja biblioteki
+
+FilmRenamer obsługuje osobne, skonfigurowane foldery źródłowe dla filmów i seriali. Podczas pełnego przebiegu aplikacja:
+
+- tworzy inwentaryzację plików multimedialnych i powiązanych plików dodatkowych;
+- rozpoznaje kontekst filmu, serialu, odcinka i materiałów bonusowych;
+- odczytuje parametry multimediów przez FFprobe oraz – jeśli jest dostępny – MediaInfo;
+- wykorzystuje dane TMDB i Filmweb do rozróżnienia filmów i seriali;
+- sprawdza nieukończone pobierania, zablokowane pliki, kolizje nazw i dostępne miejsce;
+- przenosi rozpoznaną grupę do odpowiedniej kategorii biblioteki tylko wtedy, gdy klasyfikacja i miejsce docelowe są wystarczająco pewne i bezpieczne.
+
+Grupa nie jest przenoszona, jeśli nie można wiarygodnie ustalić jej kategorii albo operacja w miejscu docelowym nie jest bezpieczna.
+
+### Import Blu-ray
+
+Jeśli podczas pełnego przebiegu aplikacja znajdzie czytelny lokalny folder Blu-ray, może rozpoznać i zaimportować główny tytuł filmu. Import korzysta z playlisty płyty i informacji o multimediach, zamiast traktować każdy segment transport stream jako osobny film.
+
+## Nazewnictwo filmów i seriali
+
+FilmRenamer tworzy nazwy na podstawie danych katalogowych i parametrów odczytanych z końcowego pliku multimedialnego.
 
 ### Filmy
 
+Przykładowy format:
+
 ```text
-Abc (2010) [4K HDR10 DD+ Atmos 5.1 PL].mkv
-Abcd (1972) [1080p HLG AAC 2.0 EN].mp4
-Abcde (1964) [720p AAC 2.0 PL].mkv
+Tytuł filmu (2024) [4K HDR10 DD+ Atmos 5.1 PL].mkv
 ```
 
-Nazwa zawiera dopasowany tytuł i rok premiery oraz numer części lub kolekcji, jeśli ma zastosowanie. Różne wersje tego samego potwierdzonego filmu mogą trafić obok siebie, gdy jest wystarczająco dużo miejsca i nie ma kolizji nazw. Potwierdzone przeniesienia są wykonywane w trakcie obróbki plików, gdzie jest to możliwe. Pozostałe wspólne rozmieszczenie obsługuje przebieg biblioteki.
+Nazwa może zawierać tytuł, rok premiery, rozdzielczość, potwierdzony format HDR, format audio, układ kanałów i język. Jeśli ma to zastosowanie, zachowywana jest również numeracja części kolekcji.
 
 ### Seriale
 
+Przykładowy format:
+
 ```text
-Przykładowy serial/
-└── Przykładowy serial S01/
-    ├── S1E1 – Abc (2025) [1080p DD+ 5.1 PL].mkv
-    └── S1E2 – Abcd (2025) [1080p HLG DD+ 5.1 PL].mkv
+Tytuł serialu S01/
+└── S1E1 – Tytuł odcinka [1080p DD 2.0 PL].mkv
 ```
 
-`S1E1` oznacza sezon 1, odcinek 1. Zakres odcinków może mieć zapis `S1E1E2`. Tytuł występuje po oznaczeniu odcinka, a rok w nawiasie. Odcinki serialu z jednym sezonem mogą leżeć bezpośrednio w folderze serialu i zachowują oznaczenia `SxEy`.
+Nazwy odcinków są dopasowywane do danych katalogowych, jeśli są dostępne. Foldery sezonów, numery odcinków i materiały bonusowe są porządkowane zgodnie z rozpoznaną strukturą serialu.
 
-### Co oznacza nawias kwadratowy
+### Odczytywanie oznaczeń w nawiasach kwadratowych
 
-| Pozycja | Przykłady | Znaczenie |
-| --- | --- | --- |
-| Rozdzielczość | `4320p`, `4K`, `2K`, `1080p`, `720p`, `576p` | Klasa wyliczana z wymiarów obrazu, także dla popularnych materiałów panoramicznych z przyciętym kadrem. |
-| HDR, jeśli rozpoznano | `DV`, `HDR10+`, `HDR10`, `HLG`, `HDR PQ` | Dolby Vision, HDR10+, HDR10, Hybrid Log-Gamma lub sygnał PQ bez potwierdzonego oznaczenia HDR10. |
-| Format audio | `TrueHD`, `DD+`, `DD`, `DTS-HD MA`, `DTS:X`, `AAC`, `Opus`, `MP3` | Oznaczenia kodeków zachowanych lub wykrytych ścieżek dźwiękowych. |
-| Atmos | `TrueHD Atmos`, `DD+ Atmos` | Dopisek dodawany po wykryciu Atmos w odpowiedniej ścieżce Dolby. |
-| Układ kanałów | `1.0`, `2.0`, `5.1`, `7.1` | Układ kanałów danej ścieżki. |
-| Język nazwy | `PL`, `EN`, `ES`, `PT`, `DE`, `FR`, `IT` | Oznaczenie języka użyte w nazwie pliku. Plik może zawierać dodatkowe ścieżki językowe. |
+| Element | Przykłady | Znaczenie |
+|---|---|---|
+| Rozdzielczość | `4K`, `2K`, `1080p`, `720p`, `576p` | Rozdzielczość odczytana ze strumienia wideo |
+| HDR | `DV`, `HDR10+`, `HDR10`, `HLG`, `HDR PQ` | Potwierdzony format lub charakterystyka obrazu |
+| Audio | `DD`, `DD+`, `TrueHD`, `DTS-HD MA`, `DTS:X` | Kodek lub format rozpoznany na podstawie ścieżek |
+| Dźwięk przestrzenny | `DD+ Atmos`, `TrueHD Atmos` | Informacja o Atmos, jeśli została potwierdzona |
+| Kanały | `2.0`, `5.1`, `7.1` | Układ kanałów odpowiedniej ścieżki audio |
+| Język | `PL`, `EN`, `CZ` itd. | Język ustalony na podstawie ścieżek i obsługiwanych reguł nazewnictwa |
 
-Klasy rozdzielczości zależą od szerokości lub wysokości obrazu. Progi od najwyższej klasy to 7000 px lub 4000 px dla `4320p`, 3500 px lub 2000 px dla `4K`, 2500 px lub 1400 px dla `2K`, 1800 px lub 1000 px dla `1080p` i 1200 px lub 700 px dla `720p`. Poniżej tych progów aplikacja podaje zmierzoną wysokość obrazu.
+Nazwa pliku jest sprawdzana względem końcowych parametrów multimediów. Oznaczenie nie jest dodawane wyłącznie dlatego, że występowało w pierwotnej nazwie pliku.
 
-### Język tytułu i ścieżki audio
+## Język tytułu i ścieżki audio
 
-FilmRenamer uwzględnia potwierdzone dopasowanie katalogowe i metadane audio podczas ustalania nazwy. Potwierdzony polski tytuł i odpowiednia polska ścieżka mogą dać oznaczenie `PL`. Gdy pasuje do materiału, program może użyć tytułu oryginalnego lub innego potwierdzonego tytułu katalogowego. Przy niejednoznacznych danych sprawdź ostrzeżenie dotyczące tytułu w dzienniku. Zmiana języka interfejsu nie tłumaczy istniejących nazw plików ani tytułów.
+FilmRenamer wykorzystuje dopasowanie katalogowe i informacje ze ścieżek audio, aby ustalić sposób nazwania filmu lub odcinka. Potwierdzona polska ścieżka audio może stanowić podstawę do zastosowania polskiego tytułu. W pozostałych przypadkach aplikacja korzysta z dostępnych informacji o języku tytułu i reguł nazewnictwa.
+
+Język interfejsu nie decyduje o języku nazw plików. Jeśli dane dotyczące tytułu lub języka są niejednoznaczne, FilmRenamer zgłasza problem zamiast wymuszać niepewne dopasowanie.
 
 ## Ustawienia
 
-### Obraz
+Ustawienia są podzielone na sekcje **Video**, **Audio** i **AI Voice-over**. Preferencje są zapisywane lokalnie i wykorzystywane w pełnym przebiegu, jeśli dana opcja została w nim włączona.
 
-Zakładka zapisuje preferencje dla **HDR10**, **Dolby Vision** i **HDR10+** oraz pozwala włączyć **HLG** dla filmów i odcinków w pełnym przebiegu. FilmRenamer może usunąć Dolby Vision z obsługiwanych źródeł, jeśli potwierdzi zgodną warstwę bazową HDR10. Pełne stosowanie wszystkich zapisanych preferencji HDR i osobna konwersja SDR do HDR10 pozostają w planach.
+### Video
 
-### Dźwięk
+- Wybór formatów HDR zachowywanych w bibliotece: HDR10, Dolby Vision i HDR10+.
+- Opcjonalne uwzględnienie konwersji SDR → HDR/HLG w pełnym przebiegu.
+- Wybór trybu konwersji: HLG (fast), HLG (reference) lub HDR10 500 nits (slow).
+
+Obsługa Dolby Vision jest zabezpieczona weryfikacją bazowej warstwy HDR10. FilmRenamer nie usuwa Dolby Vision wyłącznie dlatego, że oznaczenie DV występuje w nazwie pliku.
+
+### Audio
+
+Wybierz sposób zachowywania ścieżek audio:
 
 | Tryb wyboru | Działanie |
-| --- | --- |
-| **Wszystkie ścieżki z pliku** | Tryb domyślny. Zachowuje dźwięk źródłowy. Filtry formatu, języka i kanałów mają zastosowanie w pozostałych trybach. |
-| **Wszystkie zaznaczone niżej** | Zachowuje ścieżki zgodne z wybranymi językami, formatami i maksymalnym układem kanałów. |
-| **Jedna najlepsza ścieżka na język** | Zachowuje najwyżej ocenioną zgodną ścieżkę w każdym wybranym języku. |
-| **TrueHD + DD+ Atmos** | Wybiera TrueHD Atmos przed zwykłym TrueHD i zachowuje obok zgodną ścieżkę DD+ Atmos, jeśli jest dostępna. Gdy brakuje obu formatów, wybiera najlepszą z pozostałych zgodnych ścieżek. |
+|---|---|
+| All tracks in the file | Zachowuje wszystkie ścieżki źródłowe. Filtry formatu, języka i kanałów nie mają wtedy zastosowania. |
+| All tracks selected below | Zachowuje ścieżki zgodne z wybranymi formatami, językami i maksymalnym układem kanałów. |
+| One best track per language | Wybiera najwyżej ocenioną ścieżkę dla każdego wybranego języka. |
+| TrueHD + DD+ Atmos | Preferuje TrueHD (najpierw Atmos) oraz DD+ Atmos dla każdego wybranego języka. Jeśli żadna z nich nie jest dostępna, zachowuje najlepszą kwalifikującą się alternatywę. |
 
-Do wyboru są DD, DD+, DD+ Atmos, TrueHD, TrueHD Atmos, DTS, DTS-HD MA i DTS:X. **DD (minimum)** dopuszcza także AAC, Opus lub MP3 jako wariant rezerwowy, gdy w danym języku nie ma wybranej ścieżki Dolby ani DTS. Limity **2.0**, **5.1** i **7.1** filtrują istniejące ścieżki. Jeśli żaden z zaznaczonych formatów nie obsługuje w aplikacji 7.1, limit wynosi maksymalnie 5.1. Gdy żadna ścieżka nie odpowiada profilowi, program odnotuje wynik i będzie kontynuował bez usuwania źródłowego dźwięku.
+Dodatkowe preferencje:
 
-### AI Lektor
+- **Formaty:** DD, DD+, DD+ Atmos, TrueHD, TrueHD Atmos, DTS, DTS-HD MA i DTS:X.
+- **Języki:** polski, angielski, hiszpański, portugalski, niemiecki, francuski i włoski.
+- **Maksymalny układ kanałów:** 2.0, 5.1 lub 7.1.
 
-Dostępne języki wyjściowe to polski, angielski, hiszpański, portugalski, niemiecki, francuski, włoski i rosyjski. Opcjonalny filtr krajów korzysta z potwierdzonych danych TMDB lub Filmwebu. Bez wybranego kraju polski lektor korzysta z dotychczasowego wyboru filmów czeskich, włoskich, japońskich i koreańskich. Pozostałe języki mogą obejmować kwalifikujące się filmy MKV, które nie mają wybranej ścieżki językowej. W pełnym przebiegu AI Lektor działa przed standardowym wyborem audio.
+AAC, Opus i MP3 mogą być użyte jako formaty zapasowe, gdy żadna z wybranych ścieżek Dolby lub DTS nie pasuje do żądanego języka. Kwalifikujące się ścieżki DTS i bezstratne ścieżki bez Atmos mogą być konwertowane zgodnie z wybraną polityką. Potwierdzony TrueHD Atmos jest chroniony przed niepotrzebnym ponownym kodowaniem.
+
+### AI Voice-over
+
+AI Voice-over dodaje wybrany język jako dodatkową ścieżkę audio do kwalifikujących się **filmów w formacie MKV**.
+
+Dostępne języki wyjściowe:
+
+- polski
+- angielski
+- hiszpański
+- portugalski
+- niemiecki
+- francuski
+- włoski
+- rosyjski
+
+Opcjonalny filtr krajów produkcji korzysta z danych TMDB lub Filmweb. Jeśli nie wybierzesz kraju, polski proces wykorzystuje istniejącą kolejkę filmów z czeskim, włoskim, japońskim i koreańskim audio. Dla pozostałych języków mogą być kwalifikowane filmy MKV z biblioteki, które nie mają jeszcze ścieżki w wybranym języku. Jeśli dostępne są odpowiednie napisy, mogą one stanowić źródło tekstu. W przeciwnym razie FilmRenamer może wykorzystać rozpoznawanie mowy Whisper. Tłumaczenie tekstu realizuje Argos Translate, syntezę mowy – Edge TTS, a wygenerowany głos jest synchronizowany i miksowany z materiałem.
+
+Wynik jest zapisywany jako osobna kopia MKV i weryfikowany przed ewentualnym usunięciem źródła. Jeśli wyniku nie można zweryfikować, oryginał pozostaje na miejscu. Na początek warto wykonać próbę na kopiach kilku plików w osobnym folderze testowym.
 
 ## Tryby uruchomienia
 
-### Enter – Pełny przebieg
+### Full Workflow – pełny przebieg
 
-1. Skanuje skonfigurowaną bibliotekę, obsługuje niedokończone operacje i sprawdza, czy potwierdzone filmy lub seriale wymagają przeniesienia do innej kategorii. Przed odpowiednimi przeniesieniami sprawdza miejsce, kolizje i gotowość plików. HLG z poprzedniego uruchomienia ma osobną sekcję **ODZYSKIWANIE | HLG** i własny licznik.
-2. Uruchamia opcjonalnego AI Lektora i HLG przed standardową obróbką plików. Przebieg może następnie wybrać ścieżki audio, usunąć Dolby Vision z obsługiwanego źródła, przekonwertować TS do MKV, zaimportować obsługiwany folder Blu-ray, wyczyścić wewnętrzny tytuł MP4, zmienić nazwy i obsłużyć okładki dla Plex.
-3. Porządkuje wspólne foldery i kolekcje oraz usuwa kwalifikujące się puste foldery, osierocone plakaty i zbędne dane pamięci programu.
-4. Pokazuje podsumowanie i zapisuje raporty w **Historii**. Dziennik podaje odzyskane miejsce tam, gdzie można je wyliczyć, oraz pokazuje ostrzeżenia i błędy do sprawdzenia.
+Pełny przebieg koordynuje cały proces obsługi biblioteki:
 
-### SDR → HDR/HLG – HLG
+1. Odzyskuje niedokończone transakcje HLG, audio i wewnętrznych tytułów MP4.
+2. Skanuje skonfigurowane foldery i tworzy inwentaryzację multimediów.
+3. Klasyfikuje i przenosi rozpoznane grupy filmów oraz seriali, jeśli miejsce docelowe jest bezpieczne.
+4. Importuje obsługiwane główne tytuły z folderów Blu-ray.
+5. Uruchamia AI Voice-over i konwersję SDR → HDR/HLG, jeśli zostały włączone w ustawieniach.
+6. Przetwarza kwalifikujące się pliki: wybór i optymalizację audio, konwersję TS do MKV, czyszczenie wewnętrznego tytułu MP4, weryfikację metadanych i normalizację nazw.
+7. Porządkuje foldery, sezony, kolekcje i wersje filmów; usuwa kwalifikujące się pliki tymczasowe i zbędne.
+8. Zapisuje stan przetwarzania, dzienniki zmian i raporty oraz synchronizuje lokalne plakaty filmów z Plex, jeśli dostępne jest lokalne połączenie z serwerem Plex.
 
-W trybie samodzielnym wybierz jeden lub więcej plików **MKV**, **MP4** lub **AVI**. Po włączeniu w pełnym przebiegu opcja obejmuje kwalifikujące się **filmy i odcinki** z folderów biblioteki. Log podaje liczby filmów i odcinków osobno. Zwykła kolejka HLG pomija pliki już oznaczone jako HDR, próbki i rozpoznane materiały dodatkowe.
+Aplikacja korzysta z sygnatur plików, cache metadanych i historii przetwarzania, aby nie powtarzać operacji na plikach, które nie uległy zmianie i nie wymagają ponownej kontroli.
 
-- **H.264 i HEVC** są zwykle kopiowane ze zmienionym oznaczeniem HLG. Zgodne źródła AVI trafiają do MKV. Gdy obsługiwany kodek, np. MPEG-4 Part 2 lub VP9, wymaga ponownego kodowania, FilmRenamer zapisuje obraz jako H.264. W określonych przypadkach uszkodzonego H.264 program może również podjąć próbę naprawy. Informuje, jeśli taka naprawa mogła zmienić lub pominąć uszkodzone klatki.
-- **Weryfikacja przed podmianą** obejmuje właściwości strumieni, zachowane ścieżki, dane i czasy pakietów oraz rozdziały, zależnie od ścieżki obróbki. Osadzone okładki MKV są sprawdzane osobno i można je ponownie wykorzystać podczas naprawy. Program może odtworzyć czasy rozdziałów MP4 ze źródła i ponowić zapis przy wybranych problemach z czasami pakietów MKV bez rekompresji. Jeśli wynik nie przejdzie kontroli, plik źródłowy pozostaje na miejscu.
-- **Odzyskiwanie** może skorzystać z zapisanej kopii roboczej, jeśli nadal odpowiada źródłu. Po weryfikacji i zapisie wynik dostaje `HLG` w nazwie. Jeśli przerwano tylko aktualizację nazwy, odzyskiwanie może dokończyć ten krok bez powtarzania konwersji.
+### SDR → HDR/HLG
 
-### AI Lektor
+Panel konwersji oferuje trzy tryby:
 
-Tryb samodzielny działa na kwalifikujących się filmach MKV. FilmRenamer tworzy przetłumaczoną mowę w wybranym języku, miesza ją z oryginalnym dźwiękiem i dodaje ścieżkę DD+ do zweryfikowanego MKV. Program może też zweryfikować nazwy już zarejestrowanych plików z lektorem. Po skutecznej weryfikacji i zapisie aplikacja może usunąć źródło.
+- **HLG (fast):** dodaje sygnalizację HLG. Strumienie H.264 i HEVC mogą zostać zachowane, jeśli wystarcza zmiana metadanych. Źródła AVI są zapisywane jako MKV; inne obsługiwane kodeki mogą zostać przekonwertowane do H.264, jeśli jest to konieczne.
+- **HLG (reference):** stosuje BBC LUT 5a65 i koduje obraz do HEVC Main 10. Obsługuje źródła SDR oraz oznaczone kopie z szybkiego trybu FilmRenamera; pozostałe pliki HLG są pomijane.
+- **HDR10 500 nits (slow):** wykorzystuje krzywą tonalną z docelową jasnością szczytową 500 nitów.
 
-## Konfiguracja, historia i wymagania
+Tryby kodowania HLG reference i HDR10 działają na CPU. Audio jest zachowywane. FilmRenamer weryfikuje wynik, ścieżki i rozdziały przed zastąpieniem oryginału. Niedokończone zapisy są sprawdzane i odzyskiwane przy kolejnym uruchomieniu.
 
-- Ustawienia i historia są przechowywane oddzielnie dla każdego użytkownika Windows w `%LOCALAPPDATA%\FilmRenamer`. Wydanie PL używa folderów `robocze` i `historia`, a wydanie EN – `work` i `history`. Wcześniejsze dzienniki pozostają dostępne dla aplikacji.
-- Przy braku miejsca na dysku roboczym obsługiwane operacje mogą poprosić o inny dysk na bieżący przebieg. Wolne miejsce na dysku docelowym jest sprawdzane osobno. Przy końcowym zapisie HLG między woluminami aplikacja używa ukrytego folderu tymczasowego na woluminie docelowym. Po skutecznym zapisie go usuwa. Program sprząta też kwalifikujące się puste foldery robocze starszych wersji.
-- Zweryfikowaną pracę można wykorzystać ponownie, jeśli nadal odpowiada źródłu. Starsze kopie robocze po obróbce audio można usunąć po dopasowaniu do opublikowanego pliku i potwierdzeniu SHA-256. Raporty, dzienniki zmian i kopie potrzebne do niedokończonych transakcji pozostają dostępne.
-- Pamięć TMDB i Filmwebu ma limit **32 MiB na serwis**. Logi techniczne są przechowywane do **30 dni** i zajmują łącznie do **128 MiB**. Limity logów technicznych nie obejmują raportów, dzienników zmian ani kopii potrzebnych do odzyskiwania.
-- Wymagania obejmują **Windows**, **Windows PowerShell**, **Python 3.10+ z tkinter**, **FFmpeg z ffprobe** i **MediaInfo CLI**. Program może spróbować doinstalować brakujące narzędzia przez `winget`. Internet jest potrzebny do pobierania zależności, zapytań do katalogów i syntezy głosu.
-- Wydania PL i EN lokalizują interfejs, komunikaty wyświetlane podczas pracy oraz nowe logi i raporty użytkownika. Ścieżki, nazwy plików, tytuły i wcześniejsze dzienniki zachowują oryginalną pisownię. Szczegóły zwracane przez Windows lub narzędzia zewnętrzne mogą pojawić się w języku tych narzędzi.
+BBC LUT 5a65 jest udostępniana na licencji Apache 2.0. Treść licencji znajduje się w `FilmRenamer_Data/BBC_LUT_LICENSE.txt` w paczce aplikacji.
 
-## Dalszy rozwój
+### AI Voice-over
 
-Zakładka Obraz już zapisuje preferencje formatów HDR. Pełne stosowanie tych preferencji i konwersja SDR do HDR10 pozostają w planach.
+Ten tryb można również uruchomić niezależnie z głównego okna. Przetwarza kwalifikujące się filmy MKV z wykorzystaniem wybranego języka i opcjonalnego filtra krajów produkcji. Istniejące wyniki lektora są rejestrowane, dzięki czemu aplikacja może je rozpoznawać i obsługiwać podczas kolejnych przebiegów.
 
-## Zgłaszanie problemów
+## Walidacja, integralność danych i odzyskiwanie
 
-Podaj wersję FilmRenamera, użyty tryb, przykładową nazwę pliku oraz odpowiedni fragment logu lub raportu. [Zgłoś problem na GitHubie](https://github.com/janekfed/FilmRenamer/issues)
+Walidacja i ochrona źródła obejmują cały proces przetwarzania:
+
+- po transformacjach ponownie odczytywane są strumienie i parametry techniczne;
+- w zależności od operacji sprawdzane są dane audio, pakiety, znaczniki czasu, rozdziały i właściwości HDR;
+- tam, gdzie jest to wymagane, stosowane są sumy kontrolne i porównania bajtów;
+- tymczasowe kopie robocze i dzienniki transakcji chronią pliki źródłowe podczas zapisu;
+- zastąpienie lub usunięcie źródła następuje dopiero po pomyślnej weryfikacji;
+- nieudane lub przerwane operacje pozostawiają dane umożliwiające odzyskanie i są zgłaszane do sprawdzenia lub ponowienia.
+
+Przy kolejnym uruchomieniu aplikacja może odzyskać przerwane operacje HLG, audio i wewnętrznych tytułów MP4. Ostrzeżenie lub błąd nie oznacza automatycznego zastąpienia pliku źródłowego.
+
+## Historia, raporty i dane lokalne
+
+Przycisk **History** otwiera folder zawierający logi diagnostyczne, raporty CSV i dzienniki zmian.
+
+FilmRenamer przechowuje ustawienia i dane robocze użytkownika Windows w lokalizacji:
+
+```text
+%LOCALAPPDATA%\FilmRenamer
+```
+
+Polska i angielska edycja korzystają z tych samych ustawień i historii użytkownika. Aplikacja utrzymuje między innymi:
+
+- stan przetwarzania i cache metadanych;
+- tymczasowe pliki robocze;
+- dzienniki zmian JSONL wykorzystywane do odzyskiwania i cofania operacji;
+- raporty CSV ze statusem pliku, ścieżką źródłową, docelową i przyczyną operacji;
+- logi diagnostyczne dotyczące nieudanych lub niejednoznacznych operacji.
+
+Logi techniczne są usuwane po 30 dniach i ograniczone do łącznego rozmiaru 128 MiB. Cache katalogów jest ograniczony do 32 MiB na usługę. Raporty, dzienniki cofania zmian i kopie wymagane do odzyskiwania multimediów nie wliczają się do limitu logów technicznych.
+
+## Wymagania
+
+- Windows
+- Windows PowerShell
+- Python 3.10 lub nowszy z `tkinter`
+- FFmpeg i FFprobe
+- MediaInfo CLI
+
+Launcher próbuje zainstalować Pythona i brakujące narzędzia multimedialne przez `winget`. Jeśli `winget` jest niedostępny lub ograniczony przez organizację, brakujące składniki należy zainstalować osobno.
+
+AI Voice-over może przy pierwszym użyciu automatycznie doinstalować wymagane pakiety Pythona, między innymi `faster-whisper`, `argostranslate`, `ffsubsync` i `edge-tts`.
+
+Połączenie z internetem jest wymagane do wyszukiwania danych katalogowych oraz korzystania z odpowiednich usług tłumaczenia i syntezy mowy.
+
+## Zgłaszanie uwag
+
+Błędy, problemy z kompatybilnością i propozycje funkcji można zgłaszać w sekcji [GitHub Issues](https://github.com/janekfed/FilmRenamer/issues).
 
 ## ☕ Wsparcie
 
-Jeśli FilmRenamer jest dla Ciebie przydatny, możesz wesprzeć jego rozwój, stawiając mi kawę.
+Jeśli FilmRenamer jest dla Ciebie przydatny, możesz wesprzeć jego rozwój, stawiając mi kawę!
 
-[![Na kofeinę](https://img.buymeacoffee.com/button-api/?text=Na%20kofein%C4%99&slug=janfedorowicz&button_colour=46bfc8&font_colour=000000&font_family=Comic&outline_colour=000000&coffee_colour=FFDD00)](https://www.buymeacoffee.com/janfedorowicz)
+[![Send caffeine](https://img.buymeacoffee.com/button-api/?text=Send%20caffeine&slug=janfedorowicz&button_colour=46bfc8&font_colour=000000&font_family=Comic&outline_colour=000000&coffee_colour=FFDD00)](https://www.buymeacoffee.com/janfedorowicz)
+
+---
+
+FilmRenamer korzysta z danych i usług TMDB oraz Filmweb. Projekt nie jest powiązany z tymi serwisami ani przez nie zatwierdzony.
