@@ -1,6 +1,6 @@
 # FilmRenamer
 
-FilmRenamer przeszedł ponad 1300 iteracji rozwojowych, obejmujących rozszerzanie funkcjonalności, poprawki błędów, testowanie, optymalizację wydajności i doskonalenie architektury.
+FilmRenamer przeszedł ponad 1300 iteracji rozwojowych, obejmujących rozszerzanie funkcjonalności, poprawki błędów, optymalizację wydajności i doskonalenie architektury. Każda iteracja została przeze mnie przetestowana manualnie.
 
 [English version](README.md) · [Wersja polska](README_PL.md)
 
