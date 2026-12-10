@@ -34,7 +34,7 @@ Główne okno zapewnia dostęp do:
 
 Okno pokazuje wybrany profil przetwarzania, aktualny status, ogólny postęp i bieżący dziennik operacji. Naciśnięcie **Esc** podczas pracy zleca bezpieczne zatrzymanie; niedokończone transakcje pozostają dostępne do odzyskania.
 
-![Okno aplikacji FilmRenamer](docs/screenshots/main-en.png)
+![Okno aplikacji FilmRenamer](docs/screenshots/main-pl.png)
 
 ## Klucz TMDB API
 
@@ -50,7 +50,7 @@ Oficjalna dokumentacja: [TMDB API – Getting Started](https://developer.themovi
 
 Dane dostępowe są przechowywane lokalnie w ustawieniach FilmRenamera w `%LOCALAPPDATA%\FilmRenamer`. Nie publikuj swojego klucza API ani nie dodawaj go do repozytorium.
 
-![Okno podawania klucza TMDB API](docs/screenshots/tmdb-en.png)
+![Okno podawania klucza TMDB API](docs/screenshots/tmdb-pl.png)
 
 ## Architektura ETL
 
