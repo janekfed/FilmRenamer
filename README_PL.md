@@ -1,5 +1,7 @@
 # FilmRenamer
 
+FilmRenamer przeszedł ponad 1300 iteracji rozwojowych, obejmujących rozszerzanie funkcjonalności, poprawki błędów, testowanie, optymalizację wydajności i doskonalenie architektury.
+
 [English version](README.md) · [Wersja polska](README_PL.md)
 
 **Aplikacja desktopowa dla Windows do zaawansowanego przetwarzania multimediów i zarządzania biblioteką Plex.**
