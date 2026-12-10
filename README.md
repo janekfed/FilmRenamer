@@ -2,6 +2,7 @@
 
 FilmRenamer has evolved through more than 1,300 development iterations, including functional improvements, bug fixes, testing, performance optimizations and architectural refinements.
 
+
 [English version](README.md) · [Wersja polska](README_PL.md)
 
 **A Windows desktop application for metadata-driven media processing and Plex library management.**
