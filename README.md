@@ -34,7 +34,7 @@ The main window provides access to:
 
 The window displays the selected processing profile, current status, overall progress and a live processing log. Pressing **Esc** during a run requests a safe stop; unfinished transactions are retained for recovery.
 
-![FilmRenamer desktop window](docs/images/desktop-window.png)
+![FilmRenamer desktop window](docs/screenshots/desktop-window.png)
 
 ## TMDB API Key
 
@@ -50,19 +50,19 @@ Official documentation: [TMDB API – Getting Started](https://developer.themovi
 
 The credential is stored locally in the FilmRenamer settings under `%LOCALAPPDATA%\FilmRenamer`. Do not publish your personal API credential or commit it to the repository.
 
-![TMDB API credential dialog](docs/images/tmdb-api-key.png)
+![TMDB API credential dialog](docs/screenshots/tmdb-api-key.png)
 
 ## ETL Architecture
 
 The diagram maps the application's file-based workflow to the main ETL concepts. The Staging Layer is a conceptual grouping of prepared inventory, cached metadata, processing state, work files, queues and transaction records used between discovery and transformation – not a relational staging database or a single physical folder. Transformation Rules are configured separately and feed the Transform stage.
 
-![FilmRenamer ETL architecture](docs/images/etl-architecture.svg)
+![FilmRenamer ETL architecture](docs/screenshots/etl-architecture.svg)
 
 ## Process Architecture
 
 This second diagram expands the actual application workflow. It distinguishes the normal full run from optional AI Voice-over and SDR-to-HDR/HLG passes, and shows where validation, safe publication, logging and recovery apply.
 
-![FilmRenamer end-to-end process architecture](docs/images/process-architecture.svg)
+![FilmRenamer end-to-end process architecture](docs/screenshots/process-architecture.svg)
 
 ## Library Scanning and Classification
 
