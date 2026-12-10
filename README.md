@@ -1,5 +1,7 @@
 # FilmRenamer
 
+[English version](README.md) · [Wersja polska](README_PL.md)
+
 **A Windows desktop application for metadata-driven media processing and Plex library management.**
 
 FilmRenamer scans configured movie and TV libraries, reads technical media properties, matches titles using TMDB and Filmweb, applies configurable audio and video workflows, creates AI voice-over tracks for eligible MKV movies, verifies processing results, and organizes the final library.
