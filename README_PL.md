@@ -1,5 +1,7 @@
 # FilmRenamer
 
+[English version](README.md) · [Wersja polska](README_PL.md)
+
 **Aplikacja desktopowa dla Windows do zaawansowanego przetwarzania multimediów i zarządzania biblioteką Plex.**
 
 FilmRenamer skanuje skonfigurowane biblioteki filmów i seriali, odczytuje parametry techniczne plików, dopasowuje tytuły z wykorzystaniem TMDB i Filmweb, stosuje konfigurowalne procesy audio i wideo, dodaje ścieżki AI Lektora do kwalifikujących się filmów MKV, weryfikuje rezultaty i porządkuje bibliotekę docelową.
