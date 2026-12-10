@@ -34,7 +34,7 @@ Główne okno zapewnia dostęp do:
 
 Okno pokazuje wybrany profil przetwarzania, aktualny status, ogólny postęp i bieżący dziennik operacji. Naciśnięcie **Esc** podczas pracy zleca bezpieczne zatrzymanie; niedokończone transakcje pozostają dostępne do odzyskania.
 
-![Okno aplikacji FilmRenamer](docs/images/desktop-window.png)
+![Okno aplikacji FilmRenamer](docs/screenshots/desktop-window.png)
 
 ## Klucz TMDB API
 
@@ -50,19 +50,19 @@ Oficjalna dokumentacja: [TMDB API – Getting Started](https://developer.themovi
 
 Dane dostępowe są przechowywane lokalnie w ustawieniach FilmRenamera w `%LOCALAPPDATA%\FilmRenamer`. Nie publikuj swojego klucza API ani nie dodawaj go do repozytorium.
 
-![Okno podawania klucza TMDB API](docs/images/tmdb-api-key.png)
+![Okno podawania klucza TMDB API](docs/screenshots/tmdb-api-key.png)
 
 ## Architektura ETL
 
 Schemat przedstawia mapowanie przepływu plików w aplikacji na główne koncepcje ETL. Staging Layer jest pojęciowym zbiorem przygotowanej inwentaryzacji, cache metadanych, stanu przetwarzania, plików roboczych, kolejek i danych transakcyjnych wykorzystywanych pomiędzy analizą źródła a transformacją – nie jest relacyjną bazą stagingową ani jednym fizycznym folderem. Reguły transformacji są konfigurowane oddzielnie i sterują etapem Transform.
 
-![Architektura ETL FilmRenamera](docs/images/etl-architecture.svg)
+![Architektura ETL FilmRenamera](docs/screenshots/etl-architecture.svg)
 
 ## Process Architecture – architektura procesu
 
 Drugi schemat pokazuje szczegółowy przebieg działania aplikacji. Rozdziela standardowy pełny przebieg od opcjonalnych procesów AI Voice-over i SDR → HDR/HLG oraz wskazuje miejsca walidacji, bezpiecznej publikacji wyników, logowania i odzyskiwania operacji.
 
-![Architektura procesu FilmRenamera](docs/images/process-architecture.svg)
+![Architektura procesu FilmRenamera](docs/screenshots/process-architecture.svg)
 
 ## Skanowanie i klasyfikacja biblioteki
 
