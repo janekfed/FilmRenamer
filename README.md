@@ -15,6 +15,10 @@ Its overall data flow can be understood through ETL concepts:
 
 FilmRenamer applies these ideas to multimedia files. It is not a relational-database ETL platform.
 
+**Current release: [FilmRenamer 14.04](https://github.com/janekfed/FilmRenamer/releases/tag/v14.04)**
+
+See the release notes for changes since 13.62, including notifications, file-by-file processing, safer media recovery, and improved library sorting.
+
 ## Quick Start
 
 1. Download the English ZIP archive from [Releases](https://github.com/janekfed/FilmRenamer/releases) and extract the **entire** archive to a folder.
@@ -38,6 +42,8 @@ The main window provides access to:
 The window displays the selected processing profile, current status, overall progress and a live processing log. Pressing **Esc** during a run requests a safe stop; unfinished transactions are retained for recovery.
 
 ![FilmRenamer desktop window](docs/screenshots/main-en.png)
+
+The **Done**, **Warnings**, and **Errors** counters reflect the current run. The log shows individual operations and signed size changes. Select an error or warning counter to jump to the relevant entry. FilmRenamer notifies you of processing errors and successful completion, with an in-app popup if Windows reports that the system notification is unavailable. Successful runs close automatically after notification. Unresolved errors keep the app open for review.
 
 ## TMDB API Key
 
@@ -80,6 +86,8 @@ FilmRenamer maintains separate configured roots for Movies and TV series. During
 
 A group is not moved when its category cannot be established confidently or when the destination is unsafe or unavailable.
 
+Classification can use alternate and bilingual titles, production years, and the context of a parent folder. A movie can match an adjacent catalog year when the exact title resolves to one result. Uncertain matches are reported before any category move.
+
 ### Blu-ray Import
 
 When a readable local Blu-ray folder is found during a full run, FilmRenamer can identify and import its main feature title. The import uses the disc playlist and media information rather than treating every transport-stream segment as an independent movie.
@@ -109,6 +117,8 @@ Series Name S01/
 
 Episode names are matched against catalog information where available. Season folders, episode numbers and bonus material are organized according to the detected series structure.
 
+For **Smurfs Classic** recordings, FilmRenamer checks Polish titles against Filmweb’s catalog for *Smurfs* (1981) and uses Dubbingpedia title equivalents when available. It can also use named chapters, an embedded title, descriptions, duration and `.info.json` metadata. Confirmed episodes from the same season are named in playback order and placed in its folder. Ambiguous or cross-season recordings are reported.
+
 ### Reading the Square Brackets
 
 | Element | Examples | Meaning |
@@ -121,6 +131,8 @@ Episode names are matched against catalog information where available. Season fo
 | Language | `PL`, `EN`, `CZ`, etc. | Language evidence from audio tracks and supported naming rules |
 
 The filename is checked against the final media properties. A tag is not added simply because it appeared in the source filename.
+
+When tracks use the same codec, the filename displays its highest channel layout. For example, two DD+ tracks in 5.1 and 2.0 produce the single label `DD+ 5.1`. The audio settings govern which tracks are kept.
 
 ## Title Language and Audio Tracks
 
@@ -182,18 +194,20 @@ The result is written as a separate MKV copy and verified before the source is r
 
 ### Full Workflow
 
-The full workflow coordinates the library-wide process:
+The full workflow is shown in four stages in the log: scan and recover, process files, organize folders and collections, and summarize. Within those stages, FilmRenamer performs the following operations:
 
 1. Recover pending HLG, audio and MP4-title transactions.
 2. Scan the configured library roots and inventory the media.
 3. Classify and route recognizable movie and TV groups where the destination is safe.
 4. Import supported Blu-ray main features.
-5. Run AI Voice-over and SDR-to-HDR/HLG passes if enabled in Settings.
-6. Process eligible files: audio selection and optimization, TS-to-MKV conversion, embedded MP4-title cleanup, metadata verification and filename normalization.
+5. Process each eligible file, including the configured AI Voice-over and SDR-to-HDR/HLG operations. FilmRenamer creates voice-over before audio cleanup when it needs the source track and converts eligible TS input to MKV before SDR processing.
+6. Verify final metadata, synchronize the embedded MP4 title where applicable, and update the filename.
 7. Organize folders, seasons, collections and movie versions; clean eligible temporary or junk files.
 8. Save processing state, change journals and reports, and synchronize local movie posters with Plex when a local Plex connection is available.
 
 The application uses signatures, cached metadata and processing history to avoid repeating work on files that have not changed and do not require another check.
+
+Results from previous runs are reused when the file signatures and relevant settings still match. If a library drive is disconnected, FilmRenamer retains its previous processing history. Collection and folder cleanup uses that history to verify moves and, where possible, restore the previous folder. Plex poster lookup prefers the appropriate language and can fall back to Filmweb.
 
 ### SDR → HDR/HLG
 
@@ -206,6 +220,8 @@ The conversion panel offers three modes:
 The HLG reference and HDR10 encoding modes run on the CPU. Audio is preserved. FilmRenamer verifies the output, tracks and chapters before replacing the original. Interrupted writes are checked and recovered on a later run.
 
 The BBC LUT 5a65 is distributed under Apache 2.0. See `FilmRenamer_Data/BBC_LUT_LICENSE.txt` in the application package.
+
+Standalone conversion can explicitly include older HLG copies that you know were made in FilmRenamer’s fast mode. Compatible MPG and MPEG sources are saved as MKV. When FilmRenamer recovers a usable copy from a damaged MPEG source or MP2 track, it verifies the result before publishing and flags the copy for review.
 
 ### AI Voice-over
 
@@ -223,6 +239,8 @@ Validation and source protection are applied throughout media operations:
 - failed or interrupted operations retain recoverable data and are reported for review or retry.
 
 The application can recover interrupted HLG, audio and embedded MP4-title operations on a later run. A warning or failure does not mean that the source has automatically been replaced.
+
+When confirmed source damage prevents SDR-to-HDR/HLG processing from saving a result, FilmRenamer adds `– DAMAGED FILE` before the extension. A repaired file must pass a video and audio readback before the suffix is removed. FilmRenamer can resume a verified partial copy across drives. After MKV/EBML recovery, it checks that the output duration is consistent with the source and retains the original when that check fails. The log records both durations. A full run skips an unchanged rejected copy, while a manual conversion can retry it. A retained `.original` backup is eligible for cleanup in a later full run only when a previous report identifies its successful replacement and that replacement passes another readback.
 
 ## History, Reports and Local Data
 
@@ -243,6 +261,8 @@ The English and Polish editions share the same user settings and history. The ap
 - diagnostic logs for failed or uncertain operations.
 
 Technical logs are pruned after 30 days and are limited to 128 MiB in total. Catalog caches are limited to 32 MiB per service. Reports, undo journals and copies required for media recovery are not included in the technical-log limit.
+
+Previously acknowledged issues remain in history and are omitted from later final lists. The standalone conversion and AI Voice-over modes also write reports.
 
 ## Requirements
 

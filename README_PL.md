@@ -14,29 +14,35 @@ Cały przepływ danych można opisać za pomocą koncepcji ETL:
 
 FilmRenamer wykorzystuje te koncepcje do przetwarzania plików multimedialnych. Nie jest platformą ETL przeznaczoną do relacyjnych baz danych.
 
+**Aktualne wydanie: [FilmRenamer 14.04](https://github.com/janekfed/FilmRenamer/releases/tag/v14.04)**
+
+Opis wydania obejmuje zmiany od 13.62, w tym powiadomienia, obróbkę plik po pliku, bezpieczniejsze odzyskiwanie i poprawki sortowania biblioteki.
+
 ## Quick Start
 
 1. Pobierz polskie archiwum ZIP z sekcji [Releases](https://github.com/janekfed/FilmRenamer/releases) i rozpakuj **całe** archiwum do wybranego folderu.
-2. Uruchom `Create shortcut with icon.cmd` z folderu głównego. Program utworzy skrót `FilmRenamer.lnk` w folderze aplikacji i na Pulpicie, a następnie usunie pomocniczy plik konfiguracji skrótów.
+2. Uruchom `Utwórz skrót z ikoną.cmd` z folderu głównego. Program utworzy skrót `FilmRenamer.lnk` w folderze aplikacji i na Pulpicie, a następnie usunie pomocniczy plik konfiguracji skrótów.
 3. Uruchamiaj aplikację za pomocą `FilmRenamer.lnk`. Jeśli później przeniesiesz folder programu, ponownie uruchom polecenie konfiguracji skrótów z archiwum ZIP.
 4. Przy pierwszym uruchomieniu podaj i zweryfikuj klucz TMDB API lub API Read Access Token.
-5. Najpierw wskaż foldery filmów, a następnie foldery seriali. Możesz dodać kilka folderów do każdej kategorii albo pozostawić jedną z nich pustą. Po wybraniu folderu kliknij **No**, aby dodać kolejny folder do tej samej kategorii, a następnie kliknij **Save**.
+5. Najpierw wskaż foldery filmów, a następnie foldery seriali. Możesz dodać kilka folderów do każdej kategorii albo pozostawić jedną z nich pustą. Po wybraniu folderu kliknij **Nie**, aby dodać kolejny folder do tej samej kategorii, a następnie kliknij **Zapisz**.
 6. Pełny przebieg rozpoczyna się po 60 sekundach. **Enter** uruchamia go natychmiast, a **Esc** anuluje odliczanie.
 
 ## Okno aplikacji
 
 Główne okno zapewnia dostęp do:
 
-- **Settings** – ustawienia obrazu, dźwięku i AI Lektora.
-- **Scan folders** – osobne foldery źródłowe dla filmów i seriali.
-- **History** – logi diagnostyczne, raporty i historia zmian.
-- **Full run [Enter]** – pełny proces przetwarzania biblioteki.
+- **Ustawienia** – ustawienia obrazu, dźwięku i AI Lektora.
+- **Foldery biblioteki** – osobne foldery źródłowe dla filmów i seriali.
+- **Historia** – logi diagnostyczne, raporty i historia zmian.
+- **Pełny przebieg [Enter]** – pełny proces przetwarzania biblioteki.
 - **SDR → HDR/HLG** – osobny proces konwersji wybranych plików.
-- **AI Voice-over** – osobny proces dodawania lektora do kwalifikujących się filmów.
+- **AI Lektor** – osobny proces dodawania lektora do kwalifikujących się filmów.
 
 Okno pokazuje wybrany profil przetwarzania, aktualny status, ogólny postęp i bieżący dziennik operacji. Naciśnięcie **Esc** podczas pracy zleca bezpieczne zatrzymanie; niedokończone transakcje pozostają dostępne do odzyskania.
 
 ![Okno aplikacji FilmRenamer](docs/screenshots/main-pl.png)
+
+Liczniki **Gotowe**, **Ostrzeżenia** i **Błędy** pokazują stan bieżącego przebiegu. Dziennik zawiera postęp poszczególnych operacji i zmiany rozmiaru z odpowiednimi znakami. Kliknięcie licznika błędów lub ostrzeżeń przenosi do odpowiedniego wpisu. FilmRenamer powiadamia o błędzie i o pomyślnym zakończeniu. Jeśli Windows zgłosi niedostępność powiadomienia systemowego, aplikacja pokaże własny komunikat. Po udanym przebiegu okno samo się zamknie. Przy błędach wymagających sprawdzenia pozostanie otwarte.
 
 ## Klucz TMDB API
 
@@ -79,6 +85,8 @@ FilmRenamer obsługuje osobne, skonfigurowane foldery źródłowe dla filmów i 
 
 Grupa nie jest przenoszona, jeśli nie można wiarygodnie ustalić jej kategorii albo operacja w miejscu docelowym nie jest bezpieczna.
 
+Klasyfikacja uwzględnia tytuły alternatywne i dwujęzyczne, lata produkcji oraz kontekst folderu nadrzędnego. Jednoznaczne dopasowanie dokładnego tytułu filmu może pochodzić z sąsiedniego roku katalogowego. Niejednoznaczne przypadki trafiają do raportu przed przeniesieniem zawartości do innej kategorii.
+
 ### Import Blu-ray
 
 Jeśli podczas pełnego przebiegu aplikacja znajdzie czytelny lokalny folder Blu-ray, może rozpoznać i zaimportować główny tytuł filmu. Import korzysta z playlisty płyty i informacji o multimediach, zamiast traktować każdy segment transport stream jako osobny film.
@@ -108,6 +116,8 @@ Tytuł serialu S01/
 
 Nazwy odcinków są dopasowywane do danych katalogowych, jeśli są dostępne. Foldery sezonów, numery odcinków i materiały bonusowe są porządkowane zgodnie z rozpoznaną strukturą serialu.
 
+Materiały **Smerfy Klasyczne** są sprawdzane według polskich tytułów w katalogu *Smerfów* (1981) na Filmwebie. FilmRenamer może też wykorzystać odpowiedniki tytułów z Dubbingpedii, nazwane rozdziały, tytuł wewnętrzny, opisy, długość i metadane `.info.json`. Potwierdzone odcinki z jednego sezonu dostają numery w kolejności nagrania, a plik trafia do folderu sezonu. Nagrania z kilku sezonów i niejednoznaczne przypadki trafiają do raportu.
+
 ### Odczytywanie oznaczeń w nawiasach kwadratowych
 
 | Element | Przykłady | Znaczenie |
@@ -120,6 +130,8 @@ Nazwy odcinków są dopasowywane do danych katalogowych, jeśli są dostępne. F
 | Język | `PL`, `EN`, `CZ` itd. | Język ustalony na podstawie ścieżek i obsługiwanych reguł nazewnictwa |
 
 Nazwa pliku jest sprawdzana względem końcowych parametrów multimediów. Oznaczenie nie jest dodawane wyłącznie dlatego, że występowało w pierwotnej nazwie pliku.
+
+Jeśli kilka ścieżek korzysta z tego samego kodeka, nazwa pokazuje jego najwyższy układ kanałów. Dwie ścieżki DD+ w 5.1 i 2.0 dają jedno oznaczenie `DD+ 5.1`. O zachowaniu ścieżek decydują ustawienia audio.
 
 ## Język tytułu i ścieżki audio
 
@@ -181,18 +193,20 @@ Wynik jest zapisywany jako osobna kopia MKV i weryfikowany przed ewentualnym usu
 
 ### Full Workflow – pełny przebieg
 
-Pełny przebieg koordynuje cały proces obsługi biblioteki:
+Dziennik pokazuje cztery etapy pełnego przebiegu: skanowanie i odzyskiwanie, obróbkę plików, porządkowanie folderów i kolekcji oraz podsumowanie. W tych etapach FilmRenamer wykonuje następujące operacje:
 
 1. Odzyskuje niedokończone transakcje HLG, audio i wewnętrznych tytułów MP4.
 2. Skanuje skonfigurowane foldery i tworzy inwentaryzację multimediów.
 3. Klasyfikuje i przenosi rozpoznane grupy filmów oraz seriali, jeśli miejsce docelowe jest bezpieczne.
 4. Importuje obsługiwane główne tytuły z folderów Blu-ray.
-5. Uruchamia AI Voice-over i konwersję SDR → HDR/HLG, jeśli zostały włączone w ustawieniach.
-6. Przetwarza kwalifikujące się pliki: wybór i optymalizację audio, konwersję TS do MKV, czyszczenie wewnętrznego tytułu MP4, weryfikację metadanych i normalizację nazw.
+5. Przetwarza kwalifikujące się pliki jeden po drugim, wraz z włączonymi trybami AI Lektor i SDR → HDR/HLG. Lektor korzysta ze ścieżki źródłowej przed porządkami audio, a kwalifikujące się pliki TS przechodzą konwersję do MKV przed obróbką SDR.
+6. Weryfikuje metadane wyniku, synchronizuje wewnętrzny tytuł MP4 tam, gdzie ma to zastosowanie, i aktualizuje nazwę pliku.
 7. Porządkuje foldery, sezony, kolekcje i wersje filmów; usuwa kwalifikujące się pliki tymczasowe i zbędne.
 8. Zapisuje stan przetwarzania, dzienniki zmian i raporty oraz synchronizuje lokalne plakaty filmów z Plex, jeśli dostępne jest lokalne połączenie z serwerem Plex.
 
 Aplikacja korzysta z sygnatur plików, cache metadanych i historii przetwarzania, aby nie powtarzać operacji na plikach, które nie uległy zmianie i nie wymagają ponownej kontroli.
+
+Aplikacja wykorzystuje wyniki poprzednich kontroli, gdy zgadzają się sygnatury plików i ustawienia istotne dla danej operacji. Po odłączeniu dysku z biblioteką zachowuje jego wcześniejszą historię przetwarzania. Przy porządkowaniu kolekcji i folderów historia pomaga zweryfikować przeniesienia oraz przywrócić poprzedni folder tam, gdzie jest to możliwe. Przy pobieraniu plakatów dla Plexa FilmRenamer preferuje właściwy język i może skorzystać z Filmwebu jako źródła zapasowego.
 
 ### SDR → HDR/HLG
 
@@ -203,6 +217,8 @@ Panel konwersji oferuje trzy tryby:
 - **HDR10 500 nits (slow):** wykorzystuje krzywą tonalną z docelową jasnością szczytową 500 nitów.
 
 Tryby kodowania HLG reference i HDR10 działają na CPU. Audio jest zachowywane. FilmRenamer weryfikuje wynik, ścieżki i rozdziały przed zastąpieniem oryginału. Niedokończone zapisy są sprawdzane i odzyskiwane przy kolejnym uruchomieniu.
+
+W konwersji ręcznej można wskazać starsze kopie HLG, jeśli wiadomo, że powstały w szybkim trybie FilmRenamera. Obsługiwane źródła MPG i MPEG są zapisywane jako MKV. Po odzyskaniu obrazu ze źródła MPEG lub dźwięku MP2 aplikacja weryfikuje wynik i oznacza go do sprawdzenia.
 
 BBC LUT 5a65 jest udostępniana na licencji Apache 2.0. Treść licencji znajduje się w `FilmRenamer_Data/BBC_LUT_LICENSE.txt` w paczce aplikacji.
 
@@ -223,9 +239,11 @@ Walidacja i ochrona źródła obejmują cały proces przetwarzania:
 
 Przy kolejnym uruchomieniu aplikacja może odzyskać przerwane operacje HLG, audio i wewnętrznych tytułów MP4. Ostrzeżenie lub błąd nie oznacza automatycznego zastąpienia pliku źródłowego.
 
+Jeśli potwierdzone uszkodzenie uniemożliwi zapis wyniku przy konwersji SDR → HDR/HLG, FilmRenamer dopisuje `– PLIK USZKODZONY` przed rozszerzeniem. Po udanym odczycie obrazu i dźwięku naprawionego pliku usuwa samą adnotację. FilmRenamer może wznowić kopiowanie między dyskami po sprawdzeniu zapisanej części kopii. Po odzyskaniu MKV/EBML sprawdza długość wyniku i pozostawia oryginał, jeśli nie można jej potwierdzić. Log podaje obie długości. Kolejny pełny przebieg pomija niezmienioną odrzuconą kopię, a ręczna konwersja może ponowić próbę. FilmRenamer może usunąć kopię `.original` w późniejszym pełnym przebiegu, jeśli wcześniejszy raport wiąże ją z udanym wynikiem, a wynik przechodzi ponowny odczyt.
+
 ## Historia, raporty i dane lokalne
 
-Przycisk **History** otwiera folder zawierający logi diagnostyczne, raporty CSV i dzienniki zmian.
+Przycisk **Historia** otwiera folder zawierający logi diagnostyczne, raporty CSV i dzienniki zmian.
 
 FilmRenamer przechowuje ustawienia i dane robocze użytkownika Windows w lokalizacji:
 
@@ -242,6 +260,8 @@ Polska i angielska edycja korzystają z tych samych ustawień i historii użytko
 - logi diagnostyczne dotyczące nieudanych lub niejednoznacznych operacji.
 
 Logi techniczne są usuwane po 30 dniach i ograniczone do łącznego rozmiaru 128 MiB. Cache katalogów jest ograniczony do 32 MiB na usługę. Raporty, dzienniki cofania zmian i kopie wymagane do odzyskiwania multimediów nie wliczają się do limitu logów technicznych.
+
+Wcześniej zaakceptowane pozycje pozostają w historii i są pomijane na liście końcowej kolejnych przebiegów. Osobne tryby konwersji oraz AI Lektor również zapisują raporty.
 
 ## Wymagania
 
