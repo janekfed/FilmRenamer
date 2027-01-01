@@ -14,7 +14,9 @@ Cały przepływ danych można opisać za pomocą koncepcji ETL:
 
 FilmRenamer wykorzystuje te koncepcje do przetwarzania plików multimedialnych. Nie jest platformą ETL przeznaczoną do relacyjnych baz danych.
 
-**Aktualne wydanie: [FilmRenamer 14.04](https://github.com/janekfed/FilmRenamer/releases/tag/v14.04)**
+**Aktualne wydanie: [FilmRenamer 14.64](https://github.com/janekfed/FilmRenamer/releases/tag/v14.64)**
+
+[Wszystkie zmiany od 14.04](CHANGELOG-14.64.md)
 
 Opis wydania obejmuje zmiany od 13.62, w tym powiadomienia, obróbkę plik po pliku, bezpieczniejsze odzyskiwanie i poprawki sortowania biblioteki.
 

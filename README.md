@@ -15,7 +15,9 @@ Its overall data flow can be understood through ETL concepts:
 
 FilmRenamer applies these ideas to multimedia files. It is not a relational-database ETL platform.
 
-**Current release: [FilmRenamer 14.04](https://github.com/janekfed/FilmRenamer/releases/tag/v14.04)**
+**Current release: [FilmRenamer 14.64](https://github.com/janekfed/FilmRenamer/releases/tag/v14.64)**
+
+[All changes since 14.04](CHANGELOG-14.64.md)
 
 See the release notes for changes since 13.62, including notifications, file-by-file processing, safer media recovery, and improved library sorting.
 
